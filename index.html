@@ -18,8 +18,7 @@ header h1{font-size:clamp(.95rem,2.4vw,1.65rem);line-height:1.2;white-space:nowr
 main{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:10px}
 #map{width:100%;height:100%;min-height:0;border:1px solid var(--line);border-radius:10px;z-index:1;overflow:hidden}
 footer{flex:0 0 auto;width:100%;max-width:none;margin:0;padding:0 16px 10px;color:var(--muted);font-size:.76rem;line-height:1.35}
-.location-control{position:static;display:block;float:left;clear:both;width:30px;height:30px;margin:5px 10px 0 10px;padding:0}
-.location-button{display:grid;box-sizing:border-box;width:30px;height:30px;min-width:30px;min-height:30px;margin:0;padding:0;border:1px solid rgba(0,0,0,.2);border-radius:4px;background:#fff;background-clip:padding-box;color:#222;box-shadow:0 1px 5px #0006;place-items:center;cursor:pointer}
+.location-button{display:grid;place-items:center;padding:0;color:#222;cursor:pointer;flex:none}
 .location-button svg{width:18px;height:18px;display:block}
 .location-button:disabled{opacity:.55;cursor:wait}
 .legend-control{position:absolute;z-index:1000;top:10px;right:10px;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
@@ -32,6 +31,7 @@ footer{flex:0 0 auto;width:100%;max-width:none;margin:0;padding:0 16px 10px;colo
 .legend-row{display:flex;align-items:center;gap:9px;margin:7px 0}
 .legend-dot{width:12px;height:12px;border-radius:50%;flex:none}
 .legend-radius{width:16px;height:16px;border:2px solid #68737d;background:#68737d22;border-radius:50%;flex:none}
+.legend-location{width:16px;height:16px;border:3px solid #fff;background:#1a73e8;border-radius:50%;box-shadow:0 0 0 2px #1a73e8,0 0 0 5px #1a73e833;flex:none}
 .legend-boundary{width:18px;height:0;border-top:3px solid #e66a20;flex:none}
 .leaflet-popup-content{font-size:14px;margin:10px 12px}
 @media(max-width:600px){
@@ -658,15 +658,38 @@ for(const [type,lat,lon] of places){
 }
 map.fitBounds(allBounds,{padding:[24,24]});
 
-// Standort-Button im Kartenfeld
+// Standort-Button: direkt in die Leaflet-Zoomsteuerung integrieren.
 const mapElement=document.getElementById('map');
-const locationControl=document.createElement('div');locationControl.className='location-control leaflet-control';
-const locationButton=document.createElement('button');locationButton.className='location-button';
-locationButton.type='button';locationButton.title='Mein Standort';locationButton.setAttribute('aria-label','Mein Standort');
+const zoomOutButton=mapElement.querySelector('.leaflet-control-zoom-out');
+const zoomControl=zoomOutButton?.parentElement;
+const locationButton=document.createElement('button');
+locationButton.className='location-button';
+locationButton.type='button';
+locationButton.title='Mein Standort';
+locationButton.setAttribute('aria-label','Mein Standort');
 locationButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>';
-locationControl.appendChild(locationButton);
-const leftControlCorner=mapElement.querySelector('.leaflet-top.leaflet-left');
-if(leftControlCorner){leftControlCorner.appendChild(locationControl);}else{mapElement.appendChild(locationControl);}
+
+// Die tatsächlichen Maße und Grundgestaltung des Zoom-Buttons übernehmen.
+if(zoomOutButton && zoomControl){
+  const zoomStyle=getComputedStyle(zoomOutButton);
+  for(const property of ['width','height','minWidth','minHeight','boxSizing','display','border','borderRadius','background','backgroundColor','boxShadow','fontSize','lineHeight','padding','margin','textAlign']){
+    locationButton.style[property]=zoomStyle[property];
+  }
+  locationButton.style.marginTop='5px';
+  locationButton.style.display='grid';
+  locationButton.style.placeItems='center';
+  zoomControl.appendChild(locationButton);
+}else{
+  // Fallback, falls die Leaflet-Zoomsteuerung nicht gefunden wird.
+  locationButton.style.width='40px';
+  locationButton.style.height='40px';
+  locationButton.style.margin='5px 0 0 10px';
+  locationButton.style.border='1px solid rgba(0,0,0,.2)';
+  locationButton.style.borderRadius='4px';
+  locationButton.style.background='#fff';
+  locationButton.style.boxShadow='0 1px 5px #0006';
+  mapElement.appendChild(locationButton);
+}
 let accuracyCircle=null,userMarker=null;
 locationButton.addEventListener('click',()=>{
   if(!navigator.geolocation){locationButton.title='Standortbestimmung wird nicht unterstützt.';return;}
@@ -674,8 +697,10 @@ locationButton.addEventListener('click',()=>{
   navigator.geolocation.getCurrentPosition(position=>{
     const point=[position.coords.latitude,position.coords.longitude];
     if(accuracyCircle)map.removeLayer(accuracyCircle);if(userMarker)map.removeLayer(userMarker);
-    accuracyCircle=new Circle(point,{radius:position.coords.accuracy,color:'#1769aa',weight:1.5,fillColor:'#2787d8',fillOpacity:.12}).addTo(map);
-    userMarker=new CircleMarker(point,{radius:6,color:'#fff',weight:2,fillColor:'#1674c8',fillOpacity:1}).addTo(map).bindPopup('Dein ungefährer Standort');
+    accuracyCircle=new Circle(point,{radius:position.coords.accuracy,color:'#1a73e8',weight:1.2,opacity:.65,fillColor:'#1a73e8',fillOpacity:.10,interactive:false}).addTo(map);
+    // Eigener Standort im Kartenstil: blauer Punkt mit weißem Rand und Halo,
+    // ohne Popup und ohne Klick-Interaktion wie bei den Fachobjekten.
+    userMarker=new CircleMarker(point,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1,interactive:false,keyboard:false}).addTo(map);
     map.setView(point,16);locationButton.disabled=false;locationButton.title='Mein Standort';
   },error=>{
     locationButton.disabled=false;
@@ -694,6 +719,7 @@ legendPanel.innerHTML=`
   <div class="legend-row"><span class="legend-dot" style="background:${colors.fuel}"></span>Tankstellen</div>
   <div class="legend-row"><span class="legend-dot" style="background:${colors.thatched}"></span>Reetdachhäuser</div>
   <div class="legend-row"><span class="legend-radius"></span>200-m-Orientierungsradius</div>
+  <div class="legend-row"><span class="legend-location"></span>Eigener Standort</div>
   <div class="legend-row"><span class="legend-boundary"></span>Gemeindegrenze</div>
   <div class="legend-row"><span class="legend-dot" style="background:#59636d;opacity:.5"></span>Außerhalb der Samtgemeinde</div>`;
 legendButton.addEventListener('click',()=>{
