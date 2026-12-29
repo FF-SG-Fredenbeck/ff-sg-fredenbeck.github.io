@@ -1,294 +1,668 @@
-
 <!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feuerwerksverbotszonen – Samtgemeinde Fredenbeck</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css"
- integrity="sha256-WdbqLCPNz8wdI4pj0sgfro615mrVokisx2mybHOChVA=" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css" integrity="sha256-WdbqLCPNz8wdI4pj0sgfro615mrVokisx2mybHOChVA=" crossorigin="anonymous">
 <script type="importmap">
-{
-  "imports": {
-    "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js"
-  },
-  "integrity": {
-    "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js": "sha256-RqF/E7qF7DYVATBN4l6jjpURKgUVQGkFS9SAjMj1DD8="
-  }
-}
+{"imports":{"leaflet":"https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js"},"integrity":{"https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js":"sha256-RqF/E7qF7DYVATBN4l6jjpURKgUVQGkFS9SAjMj1DD8="}}
 </script>
 <style>
-:root{--ink:#17212b;--muted:#5d6873;--line:#dce2e7;--panel:#fff;--bg:#f4f6f8}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-header{padding:14px 20px;background:#17324d;color:#fff}
-header h1{font-size:clamp(.95rem,2.4vw,1.65rem);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
-main{max-width:1500px;margin:auto;padding:14px}
-#map{height:min(78vh,900px);min-height:480px;border:1px solid var(--line);border-radius:12px;z-index:1;overflow:hidden}
+:root{--ink:#17212b;--muted:#5d6873;--line:#dce2e7;--bg:#f4f6f8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 20px;background:#17324d;color:#fff}header h1{font-size:clamp(.95rem,2.4vw,1.65rem);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+main{max-width:1500px;margin:auto;padding:14px}#map{height:min(78vh,900px);min-height:480px;border:1px solid var(--line);border-radius:12px;z-index:1;overflow:hidden}
 footer{max-width:1500px;margin:0 auto;padding:0 16px 18px;color:var(--muted);font-size:.78rem}
+.location-control{position:absolute;z-index:1000;top:80px;left:10px}.location-button,.legend-toggle{width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:0;border-radius:4px;background:#fff;color:#222;box-shadow:0 1px 5px #0006;display:grid;place-items:center;cursor:pointer}
+.location-button svg{width:18px;height:18px;display:block}.location-button:disabled{opacity:.55;cursor:wait}
+.legend-control{position:absolute;z-index:1000;top:10px;right:10px;display:flex;flex-direction:column;align-items:flex-end;gap:7px}.legend-toggle{font-size:18px;font-weight:600;line-height:1}.legend-panel{display:none;width:min(270px,calc(100vw - 72px));padding:12px 14px;background:#fff;border:1px solid #cbd2d9;border-radius:8px;box-shadow:0 2px 10px #0003;font-size:13px}.legend-control.open .legend-panel{display:block}.legend-panel strong{display:block;margin-bottom:8px;font-size:14px}.legend-row{display:flex;align-items:center;gap:9px;margin:7px 0}.legend-dot{width:12px;height:12px;border-radius:50%;flex:none}.legend-radius{width:16px;height:16px;border:2px solid #68737d;background:#68737d22;border-radius:50%;flex:none}.legend-boundary{width:18px;height:0;border-top:3px solid #e66a20;flex:none}
 .leaflet-popup-content{font-size:14px;margin:10px 12px}
-.map-control{position:absolute;z-index:1000}
-.location-button,.legend-toggle{width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:0;border-radius:4px;background:#fff;color:#222;box-shadow:0 1px 5px #0006;display:grid;place-items:center;cursor:pointer}
-.location-button svg{width:18px;height:18px;display:block}
-.location-button:disabled{opacity:.55;cursor:wait}
-.location-control{top:80px;left:10px}
-.legend-control{top:10px;right:10px;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
-.legend-toggle{font-size:18px;font-weight:600;line-height:1}
-.legend-panel{display:none;width:min(270px,calc(100vw - 72px));padding:12px 14px;background:#fff;border:1px solid #cbd2d9;border-radius:8px;box-shadow:0 2px 10px #0003;font-size:13px}
-.legend-control.open .legend-panel{display:block}
-.legend-panel strong{display:block;margin-bottom:8px;font-size:14px}
-.legend-row{display:flex;align-items:center;gap:9px;margin:7px 0}
-.legend-dot{width:12px;height:12px;border-radius:50%;flex:none}
-.legend-radius{width:16px;height:16px;border:2px solid #68737d;background:#68737d22;border-radius:50%;flex:none}
-.legend-boundary{width:18px;height:0;border-top:3px solid #e66a20;flex:none}
-@media(max-width:600px){
- header{padding:12px 10px}
- header h1{font-size:clamp(.78rem,3.35vw,1.05rem);letter-spacing:-.025em}
- main{padding:8px}
- #map{height:calc(100dvh - 116px);min-height:420px;border-radius:8px}
- footer{padding:0 10px 12px;font-size:.72rem}
-}
+@media(max-width:600px){header{padding:12px 10px}header h1{font-size:clamp(.78rem,3.35vw,1.05rem);letter-spacing:-.025em}main{padding:8px}#map{height:calc(100dvh - 116px);min-height:420px;border-radius:8px}footer{padding:0 10px 12px;font-size:.72rem}}
 </style>
 </head>
 <body>
 <header><h1>Feuerwerksverbotszonen – Samtgemeinde Fredenbeck</h1></header>
 <main><div id="map" aria-label="Interaktive Orientierungskarte der Samtgemeinde Fredenbeck"></div></main>
-<footer>
-Diese Karte dient ausschließlich der allgemeinen Orientierung. Die dargestellten 200-m-Radien sind keine pauschale rechtliche Festlegung von Feuerwerksverbotszonen. Maßgeblich sind die gesetzlichen Regelungen und gegebenenfalls örtliche Allgemeinverfügungen.
-<br>Grenzdaten: © Samtgemeinde Fredenbeck (bereitgestellte Originalgeometrie, für die Darstellung vereinfacht). Kartengrundlage: © OpenStreetMap-Mitwirkende (ODbL).
-</footer>
-
+<footer>Diese Karte dient ausschließlich der allgemeinen Orientierung. Die dargestellten 200-m-Radien sind keine pauschale rechtliche Festlegung von Feuerwerksverbotszonen. Maßgeblich sind die gesetzlichen Regelungen und gegebenenfalls örtliche Allgemeinverfügungen.<br>Gemeindegrenze: bereitgestellte OSM-Originalgeometrie, für die Darstellung mit 5 m Toleranz vereinfacht. Kartengrundlage: © OpenStreetMap-Mitwirkende (ODbL).</footer>
 <script type="module">
-import {LeafletMap,TileLayer,Circle,CircleMarker,Polygon,Polyline} from "leaflet";
+import {LeafletMap,TileLayer,Circle,CircleMarker,Polygon,Polyline} from 'leaflet';
 
-const colors={
-  church:"#b33a3a",
-  care:"#356eae",
-  fuel:"#d28a22",
-  thatched:"#7b4ca0"
-};
-
-// Die 15 Standorte verwenden feste Koordinaten; es findet kein Geocoding statt.
+const colors={church:'#b33a3a',care:'#356eae',fuel:'#d28a22',thatched:'#7b4ca0'};
 const places=[
-  ["church",53.52460899041031,9.41856537341077],
-  ["church",53.51215125201714,9.30075026768905],
-  ["care",53.52734469234900,9.39320221342041],
-  ["care",53.50221153791212,9.40376551055967],
-  ["care",53.52720533735410,9.42432436924187],
-  ["care",53.47812569909337,9.32246998648539],
-  ["care",53.47814315943876,9.32182453438880],
-  ["care",53.51724153654699,9.30537744309835],
-  ["thatched",53.55558246099963,9.38668033358868],
-  ["thatched",53.54966000000000,9.38430300000000],
-  ["thatched",53.54953912655635,9.38724018620098],
-  ["thatched",53.54923763156550,9.38779838841572],
-  ["thatched",53.54709868124273,9.37905077297431],
-  ["thatched",53.54369342482216,9.35488003034584],
-  ["thatched",53.55222225673856,9.36343130675544]
+  ['church',53.524608990410314,9.418565373410766],
+  ['church',53.51215125201714,9.300750267689049],
+  ['care',53.527344692349004,9.393202213420409],
+  ['care',53.50221153791212,9.403765510559671],
+  ['care',53.5272053373541,9.42432436924187],
+  ['care',53.47812569909337,9.322469986485393],
+  ['care',53.47814315943876,9.321824534388803],
+  ['care',53.51724153654699,9.305377443098347],
+  ['thatched',53.55558246099963,9.386680333588679],
+  ['thatched',53.549660,9.384303],
+  ['thatched',53.54953912655635,9.387240186200978],
+  ['thatched',53.549237631565504,9.387798388415721],
+  ['thatched',53.54709868124273,9.379050772974308],
+  ['thatched',53.54369342482216,9.354880030345837],
+  ['thatched',53.55222225673856,9.363431306755443]
 ];
 
-// Vereinfachte Grenzlinie aus der bereitgestellten Originalgeometrie.
-// Douglas-Peucker in UTM 32N mit 5 m Toleranz; Originaldatei bleibt unverändert.
-// Die 554 Stützpunkte sind auf 1e-7 Grad quantisiert und verlustfrei codiert.
-const boundaryBase64=`
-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
-vgLqAg==
-`;
+// Gemeindegrenze: aus der Original-GeoJSON-Geometrie in UTM 32N mit 5 m vereinfacht.
+// Die Standortkoordinaten und die 200-m-Radien werden davon nicht beeinflusst.
+const boundary=[
+  [53.5218811, 9.5252495],
+  [53.5233557, 9.5241256],
+  [53.5311770, 9.5150798],
+  [53.5319377, 9.5145154],
+  [53.5328512, 9.5150543],
+  [53.5334904, 9.5143060],
+  [53.5355892, 9.5123139],
+  [53.5361678, 9.5018710],
+  [53.5355964, 9.4997521],
+  [53.5375048, 9.4998715],
+  [53.5387980, 9.4957011],
+  [53.5391186, 9.4917580],
+  [53.5409737, 9.4821316],
+  [53.5403824, 9.4742598],
+  [53.5403345, 9.4704599],
+  [53.5401837, 9.4681986],
+  [53.5389176, 9.4630181],
+  [53.5382194, 9.4614262],
+  [53.5406747, 9.4594682],
+  [53.5417265, 9.4562406],
+  [53.5410510, 9.4433972],
+  [53.5448819, 9.4347227],
+  [53.5468718, 9.4322958],
+  [53.5490229, 9.4303873],
+  [53.5492453, 9.4295560],
+  [53.5504986, 9.4292975],
+  [53.5514446, 9.4292894],
+  [53.5516595, 9.4287920],
+  [53.5516737, 9.4284949],
+  [53.5520953, 9.4282313],
+  [53.5521923, 9.4285664],
+  [53.5522871, 9.4284920],
+  [53.5525499, 9.4286503],
+  [53.5528687, 9.4285766],
+  [53.5528489, 9.4289058],
+  [53.5531625, 9.4285961],
+  [53.5531677, 9.4283983],
+  [53.5535558, 9.4286413],
+  [53.5536216, 9.4285279],
+  [53.5534724, 9.4280517],
+  [53.5535906, 9.4278850],
+  [53.5535968, 9.4276603],
+  [53.5539023, 9.4275652],
+  [53.5541945, 9.4277465],
+  [53.5540993, 9.4286072],
+  [53.5543830, 9.4286946],
+  [53.5547678, 9.4293186],
+  [53.5549986, 9.4293650],
+  [53.5549924, 9.4298189],
+  [53.5550596, 9.4299513],
+  [53.5553936, 9.4300998],
+  [53.5559011, 9.4299894],
+  [53.5562087, 9.4302857],
+  [53.5564494, 9.4313108],
+  [53.5564260, 9.4318972],
+  [53.5564993, 9.4323681],
+  [53.5567757, 9.4328367],
+  [53.5564344, 9.4335257],
+  [53.5564589, 9.4337320],
+  [53.5566253, 9.4339587],
+  [53.5571892, 9.4339389],
+  [53.5575956, 9.4342020],
+  [53.5579264, 9.4346212],
+  [53.5580895, 9.4346068],
+  [53.5584607, 9.4340113],
+  [53.5585815, 9.4335015],
+  [53.5588096, 9.4330947],
+  [53.5596756, 9.4325002],
+  [53.5598451, 9.4306365],
+  [53.5600036, 9.4304739],
+  [53.5604738, 9.4305431],
+  [53.5608853, 9.4309188],
+  [53.5610813, 9.4314759],
+  [53.5610538, 9.4323988],
+  [53.5609341, 9.4328686],
+  [53.5610804, 9.4333797],
+  [53.5610183, 9.4337092],
+  [53.5612047, 9.4342460],
+  [53.5619531, 9.4351187],
+  [53.5623862, 9.4358361],
+  [53.5630320, 9.4356211],
+  [53.5632155, 9.4359013],
+  [53.5638589, 9.4364187],
+  [53.5649128, 9.4381810],
+  [53.5651718, 9.4383764],
+  [53.5658831, 9.4385409],
+  [53.5660313, 9.4370726],
+  [53.5661919, 9.4366546],
+  [53.5664567, 9.4363140],
+  [53.5666752, 9.4363830],
+  [53.5673475, 9.4373979],
+  [53.5675766, 9.4375377],
+  [53.5679565, 9.4374682],
+  [53.5681867, 9.4368767],
+  [53.5684365, 9.4365856],
+  [53.5684395, 9.4358500],
+  [53.5680966, 9.4358154],
+  [53.5675795, 9.4349594],
+  [53.5664595, 9.4347620],
+  [53.5664129, 9.4342120],
+  [53.5662782, 9.4339871],
+  [53.5664307, 9.4333268],
+  [53.5663413, 9.4328605],
+  [53.5663623, 9.4315210],
+  [53.5665986, 9.4282274],
+  [53.5670906, 9.4235129],
+  [53.5679458, 9.4214219],
+  [53.5681677, 9.4184324],
+  [53.5679259, 9.4178927],
+  [53.5679618, 9.4126231],
+  [53.5665734, 9.4069773],
+  [53.5658633, 9.4050742],
+  [53.5653850, 9.4021997],
+  [53.5655773, 9.3999591],
+  [53.5675943, 9.3911136],
+  [53.5682345, 9.3894581],
+  [53.5690084, 9.3864210],
+  [53.5714733, 9.3713494],
+  [53.5709425, 9.3698352],
+  [53.5700558, 9.3682951],
+  [53.5688453, 9.3659047],
+  [53.5674073, 9.3626558],
+  [53.5627712, 9.3501939],
+  [53.5622155, 9.3480242],
+  [53.5618889, 9.3460354],
+  [53.5607659, 9.3435526],
+  [53.5594421, 9.3420467],
+  [53.5575993, 9.3406803],
+  [53.5552750, 9.3394014],
+  [53.5545547, 9.3393304],
+  [53.5538722, 9.3397643],
+  [53.5525807, 9.3409204],
+  [53.5522776, 9.3403938],
+  [53.5519715, 9.3401358],
+  [53.5519455, 9.3399419],
+  [53.5514279, 9.3394296],
+  [53.5512963, 9.3387690],
+  [53.5513654, 9.3383623],
+  [53.5511182, 9.3378275],
+  [53.5510574, 9.3374806],
+  [53.5507712, 9.3373030],
+  [53.5497960, 9.3360721],
+  [53.5490361, 9.3352985],
+  [53.5480659, 9.3347007],
+  [53.5476840, 9.3345808],
+  [53.5473425, 9.3342012],
+  [53.5471308, 9.3341289],
+  [53.5465323, 9.3344346],
+  [53.5463527, 9.3343563],
+  [53.5463361, 9.3342171],
+  [53.5459778, 9.3343645],
+  [53.5458691, 9.3341750],
+  [53.5456114, 9.3341432],
+  [53.5453195, 9.3337838],
+  [53.5453388, 9.3336439],
+  [53.5451540, 9.3333075],
+  [53.5451154, 9.3328302],
+  [53.5449214, 9.3326803],
+  [53.5448335, 9.3323282],
+  [53.5446240, 9.3324626],
+  [53.5443114, 9.3319428],
+  [53.5442312, 9.3319618],
+  [53.5440985, 9.3315382],
+  [53.5438196, 9.3316631],
+  [53.5436120, 9.3312719],
+  [53.5434214, 9.3313072],
+  [53.5433750, 9.3308331],
+  [53.5432718, 9.3306605],
+  [53.5430895, 9.3306312],
+  [53.5430087, 9.3309004],
+  [53.5426857, 9.3305626],
+  [53.5426454, 9.3300741],
+  [53.5421089, 9.3297457],
+  [53.5418488, 9.3294482],
+  [53.5416395, 9.3287140],
+  [53.5415204, 9.3286392],
+  [53.5405263, 9.3285606],
+  [53.5402804, 9.3289086],
+  [53.5389240, 9.3295704],
+  [53.5383796, 9.3299950],
+  [53.5363258, 9.3291554],
+  [53.5363393, 9.3301503],
+  [53.5358121, 9.3302191],
+  [53.5352231, 9.3319812],
+  [53.5341985, 9.3339115],
+  [53.5340363, 9.3338880],
+  [53.5338183, 9.3342457],
+  [53.5336447, 9.3342828],
+  [53.5336523, 9.3338486],
+  [53.5335378, 9.3335229],
+  [53.5338724, 9.3329034],
+  [53.5339332, 9.3324435],
+  [53.5338533, 9.3322955],
+  [53.5335090, 9.3323598],
+  [53.5334236, 9.3320287],
+  [53.5338813, 9.3316543],
+  [53.5340361, 9.3311615],
+  [53.5337749, 9.3303191],
+  [53.5336882, 9.3287823],
+  [53.5343261, 9.3281824],
+  [53.5339469, 9.3275713],
+  [53.5339126, 9.3271963],
+  [53.5339990, 9.3266930],
+  [53.5341079, 9.3263884],
+  [53.5345557, 9.3264465],
+  [53.5347036, 9.3258008],
+  [53.5350612, 9.3255438],
+  [53.5352928, 9.3250817],
+  [53.5352720, 9.3244928],
+  [53.5349482, 9.3238336],
+  [53.5352324, 9.3220389],
+  [53.5354403, 9.3217466],
+  [53.5360406, 9.3216666],
+  [53.5356352, 9.3206873],
+  [53.5357810, 9.3200476],
+  [53.5354962, 9.3197558],
+  [53.5357868, 9.3191355],
+  [53.5357600, 9.3184450],
+  [53.5353185, 9.3181227],
+  [53.5352231, 9.3179266],
+  [53.5351025, 9.3171807],
+  [53.5348990, 9.3174250],
+  [53.5347776, 9.3172871],
+  [53.5347191, 9.3171666],
+  [53.5347371, 9.3168486],
+  [53.5345427, 9.3170239],
+  [53.5342598, 9.3168591],
+  [53.5338773, 9.3170750],
+  [53.5337170, 9.3173712],
+  [53.5336233, 9.3173445],
+  [53.5335015, 9.3163447],
+  [53.5333132, 9.3161288],
+  [53.5328903, 9.3162837],
+  [53.5328332, 9.3161554],
+  [53.5328955, 9.3153655],
+  [53.5328455, 9.3152065],
+  [53.5327595, 9.3150491],
+  [53.5324321, 9.3149356],
+  [53.5322301, 9.3141668],
+  [53.5318299, 9.3142052],
+  [53.5318532, 9.3135484],
+  [53.5314693, 9.3135127],
+  [53.5312514, 9.3126771],
+  [53.5310972, 9.3124960],
+  [53.5308982, 9.3125062],
+  [53.5307155, 9.3128262],
+  [53.5304721, 9.3127430],
+  [53.5307431, 9.3112944],
+  [53.5305749, 9.3107643],
+  [53.5306935, 9.3103983],
+  [53.5304299, 9.3100325],
+  [53.5303073, 9.3094646],
+  [53.5300422, 9.3091548],
+  [53.5297973, 9.3093951],
+  [53.5296233, 9.3089906],
+  [53.5298544, 9.3082558],
+  [53.5303051, 9.3082313],
+  [53.5302790, 9.3078321],
+  [53.5298503, 9.3073468],
+  [53.5299084, 9.3068041],
+  [53.5298554, 9.3065355],
+  [53.5297708, 9.3064453],
+  [53.5296617, 9.3067820],
+  [53.5295496, 9.3068177],
+  [53.5294122, 9.3065930],
+  [53.5291806, 9.3065861],
+  [53.5290452, 9.3063826],
+  [53.5290669, 9.3058288],
+  [53.5291366, 9.3056953],
+  [53.5294913, 9.3055278],
+  [53.5295436, 9.3050621],
+  [53.5290769, 9.3052926],
+  [53.5286946, 9.3051279],
+  [53.5285687, 9.3049421],
+  [53.5288693, 9.3044981],
+  [53.5287326, 9.3037516],
+  [53.5288239, 9.3034257],
+  [53.5286054, 9.3030090],
+  [53.5287059, 9.3027821],
+  [53.5286589, 9.3023068],
+  [53.5288110, 9.3017647],
+  [53.5288821, 9.3008469],
+  [53.5287488, 9.3004353],
+  [53.5285658, 9.3004601],
+  [53.5284512, 9.2999352],
+  [53.5286671, 9.3000506],
+  [53.5287719, 9.2998358],
+  [53.5289461, 9.2997689],
+  [53.5289876, 9.2994133],
+  [53.5289102, 9.2986932],
+  [53.5283146, 9.2988571],
+  [53.5279313, 9.2985071],
+  [53.5279419, 9.2978323],
+  [53.5280150, 9.2977090],
+  [53.5281453, 9.2978542],
+  [53.5284789, 9.2976408],
+  [53.5284942, 9.2970956],
+  [53.5284379, 9.2968935],
+  [53.5280443, 9.2966463],
+  [53.5281533, 9.2963051],
+  [53.5280251, 9.2960823],
+  [53.5279581, 9.2957153],
+  [53.5277536, 9.2954024],
+  [53.5278203, 9.2952523],
+  [53.5280301, 9.2955133],
+  [53.5283473, 9.2952557],
+  [53.5283613, 9.2951198],
+  [53.5282486, 9.2949065],
+  [53.5278585, 9.2947905],
+  [53.5278530, 9.2942241],
+  [53.5279750, 9.2941968],
+  [53.5280146, 9.2937066],
+  [53.5278107, 9.2932729],
+  [53.5279915, 9.2927902],
+  [53.5278339, 9.2917910],
+  [53.5270922, 9.2907847],
+  [53.5273342, 9.2899128],
+  [53.5273181, 9.2897418],
+  [53.5270580, 9.2895653],
+  [53.5269019, 9.2897847],
+  [53.5269637, 9.2901878],
+  [53.5266645, 9.2904137],
+  [53.5265227, 9.2902888],
+  [53.5264735, 9.2901026],
+  [53.5266276, 9.2897542],
+  [53.5261749, 9.2895050],
+  [53.5261115, 9.2895991],
+  [53.5261959, 9.2899295],
+  [53.5261971, 9.2903548],
+  [53.5259111, 9.2902320],
+  [53.5256078, 9.2898367],
+  [53.5253442, 9.2899737],
+  [53.5252399, 9.2891310],
+  [53.5253636, 9.2889882],
+  [53.5254948, 9.2890426],
+  [53.5256695, 9.2894858],
+  [53.5257312, 9.2894771],
+  [53.5257793, 9.2891630],
+  [53.5261321, 9.2889157],
+  [53.5261456, 9.2883247],
+  [53.5259789, 9.2881462],
+  [53.5257858, 9.2884654],
+  [53.5255170, 9.2877677],
+  [53.5251483, 9.2876406],
+  [53.5251378, 9.2872990],
+  [53.5249867, 9.2868489],
+  [53.5248189, 9.2872912],
+  [53.5246415, 9.2871621],
+  [53.5246280, 9.2869327],
+  [53.5248880, 9.2867055],
+  [53.5250510, 9.2862640],
+  [53.5250197, 9.2858669],
+  [53.5248887, 9.2856012],
+  [53.5247333, 9.2857833],
+  [53.5246732, 9.2860359],
+  [53.5240663, 9.2860295],
+  [53.5239150, 9.2847741],
+  [53.5237092, 9.2843442],
+  [53.5237979, 9.2838138],
+  [53.5237135, 9.2836032],
+  [53.5235123, 9.2836852],
+  [53.5231758, 9.2833725],
+  [53.5232346, 9.2831411],
+  [53.5225754, 9.2810071],
+  [53.5208097, 9.2795277],
+  [53.5203344, 9.2766336],
+  [53.5191777, 9.2761410],
+  [53.5176196, 9.2745840],
+  [53.5153940, 9.2719337],
+  [53.5141854, 9.2691823],
+  [53.5148367, 9.2681726],
+  [53.5149231, 9.2659359],
+  [53.5144026, 9.2647653],
+  [53.5140914, 9.2637870],
+  [53.5131314, 9.2622781],
+  [53.5126300, 9.2607598],
+  [53.5129491, 9.2605977],
+  [53.4983710, 9.2341362],
+  [53.4983320, 9.2340811],
+  [53.4982369, 9.2342322],
+  [53.4981027, 9.2330162],
+  [53.4976664, 9.2333408],
+  [53.4969818, 9.2262715],
+  [53.4973141, 9.2259497],
+  [53.4972944, 9.2258101],
+  [53.4970862, 9.2258514],
+  [53.4966902, 9.2264771],
+  [53.4905655, 9.2325542],
+  [53.4853455, 9.2347495],
+  [53.4836105, 9.2301723],
+  [53.4791267, 9.2347590],
+  [53.4789364, 9.2335617],
+  [53.4782975, 9.2319438],
+  [53.4688161, 9.2376101],
+  [53.4634635, 9.2423965],
+  [53.4676760, 9.2478089],
+  [53.4663832, 9.2498983],
+  [53.4603465, 9.2536878],
+  [53.4606970, 9.2547352],
+  [53.4619813, 9.2562715],
+  [53.4642265, 9.2604194],
+  [53.4597886, 9.2708333],
+  [53.4603673, 9.2706186],
+  [53.4611346, 9.2708943],
+  [53.4613837, 9.2711492],
+  [53.4623850, 9.2728485],
+  [53.4627043, 9.2731930],
+  [53.4648649, 9.2733803],
+  [53.4649896, 9.2757375],
+  [53.4654433, 9.2755947],
+  [53.4660338, 9.2760233],
+  [53.4670055, 9.2764392],
+  [53.4671704, 9.2767740],
+  [53.4674600, 9.2785984],
+  [53.4679187, 9.2786162],
+  [53.4681622, 9.2788316],
+  [53.4683148, 9.2811232],
+  [53.4684064, 9.2816432],
+  [53.4689968, 9.2818508],
+  [53.4691121, 9.2817852],
+  [53.4699278, 9.2819312],
+  [53.4702011, 9.2818902],
+  [53.4703490, 9.2815305],
+  [53.4716128, 9.2830287],
+  [53.4718063, 9.2837184],
+  [53.4718783, 9.2845368],
+  [53.4716271, 9.2855794],
+  [53.4711292, 9.2861720],
+  [53.4617578, 9.2918334],
+  [53.4533139, 9.3077067],
+  [53.4548399, 9.3081050],
+  [53.4543779, 9.3097418],
+  [53.4593957, 9.3207485],
+  [53.4614155, 9.3254144],
+  [53.4621828, 9.3248002],
+  [53.4625669, 9.3248486],
+  [53.4625537, 9.3249564],
+  [53.4628109, 9.3252123],
+  [53.4637319, 9.3258098],
+  [53.4630999, 9.3285770],
+  [53.4624684, 9.3279763],
+  [53.4621373, 9.3274878],
+  [53.4608213, 9.3286350],
+  [53.4594897, 9.3307139],
+  [53.4582710, 9.3316375],
+  [53.4574715, 9.3319818],
+  [53.4561002, 9.3318098],
+  [53.4543230, 9.3326632],
+  [53.4537297, 9.3334616],
+  [53.4536680, 9.3339888],
+  [53.4534060, 9.3344248],
+  [53.4522640, 9.3345649],
+  [53.4519047, 9.3353270],
+  [53.4508003, 9.3356194],
+  [53.4504794, 9.3362484],
+  [53.4495513, 9.3356265],
+  [53.4492663, 9.3356036],
+  [53.4493109, 9.3369681],
+  [53.4507116, 9.3435184],
+  [53.4509652, 9.3432345],
+  [53.4510074, 9.3433163],
+  [53.4518015, 9.3453402],
+  [53.4521190, 9.3468359],
+  [53.4522793, 9.3502137],
+  [53.4524634, 9.3501940],
+  [53.4526445, 9.3499257],
+  [53.4533837, 9.3514518],
+  [53.4533820, 9.3516019],
+  [53.4531138, 9.3519432],
+  [53.4520289, 9.3542741],
+  [53.4516086, 9.3561971],
+  [53.4518516, 9.3615389],
+  [53.4519889, 9.3626977],
+  [53.4521662, 9.3631011],
+  [53.4531822, 9.3639412],
+  [53.4537908, 9.3648159],
+  [53.4542717, 9.3657491],
+  [53.4552129, 9.3684415],
+  [53.4547222, 9.3687846],
+  [53.4548822, 9.3698067],
+  [53.4556393, 9.3697546],
+  [53.4555905, 9.3719095],
+  [53.4558101, 9.3741746],
+  [53.4593634, 9.3773114],
+  [53.4591242, 9.3780581],
+  [53.4591739, 9.3782391],
+  [53.4593885, 9.3782553],
+  [53.4595095, 9.3785401],
+  [53.4595506, 9.3789212],
+  [53.4597636, 9.3790146],
+  [53.4597750, 9.3796459],
+  [53.4599844, 9.3798676],
+  [53.4600608, 9.3801201],
+  [53.4606912, 9.3800783],
+  [53.4610730, 9.3804746],
+  [53.4613891, 9.3813768],
+  [53.4615845, 9.3826521],
+  [53.4615935, 9.3837311],
+  [53.4619301, 9.3837229],
+  [53.4621265, 9.3840666],
+  [53.4621532, 9.3847462],
+  [53.4619729, 9.3853322],
+  [53.4619953, 9.3858389],
+  [53.4618108, 9.3864951],
+  [53.4614187, 9.3870240],
+  [53.4615529, 9.3879569],
+  [53.4615013, 9.3886196],
+  [53.4627451, 9.3907078],
+  [53.4635485, 9.3936334],
+  [53.4650153, 9.3948795],
+  [53.4669996, 9.3969499],
+  [53.4671830, 9.3967880],
+  [53.4671851, 9.4004313],
+  [53.4657975, 9.4036109],
+  [53.4682590, 9.4050237],
+  [53.4697127, 9.4076002],
+  [53.4779356, 9.4039773],
+  [53.4797682, 9.4100259],
+  [53.4819966, 9.4168368],
+  [53.4888572, 9.4370950],
+  [53.4887675, 9.4387102],
+  [53.4883511, 9.4394138],
+  [53.4890144, 9.4418178],
+  [53.4892148, 9.4421138],
+  [53.4917816, 9.4413734],
+  [53.4937218, 9.4615968],
+  [53.4979112, 9.4589400],
+  [53.4983660, 9.4673773],
+  [53.4984229, 9.4705533],
+  [53.4994312, 9.4781058],
+  [53.4997353, 9.4809971],
+  [53.5027988, 9.4864480],
+  [53.5032115, 9.4861119],
+  [53.5038162, 9.4903242],
+  [53.5047971, 9.4953175],
+  [53.5051795, 9.5007610],
+  [53.5049515, 9.5033065],
+  [53.5049523, 9.5056580],
+  [53.5046779, 9.5072941],
+  [53.5049637, 9.5095726],
+  [53.5082456, 9.5102809],
+  [53.5098004, 9.5172537],
+  [53.5091617, 9.5173995],
+  [53.5089786, 9.5199165],
+  [53.5118451, 9.5200439],
+  [53.5120240, 9.5209732],
+  [53.5126823, 9.5217233],
+  [53.5131454, 9.5227973],
+  [53.5140459, 9.5238767],
+  [53.5140046, 9.5253799],
+  [53.5164124, 9.5252898],
+  [53.5188725, 9.5239072],
+  [53.5208722, 9.5232780],
+  [53.5218811, 9.5252495]
+];
 
-function decodeBoundary(encoded){
-  const bytes=Uint8Array.from(atob(encoded.replace(/\s/g,"")),c=>c.charCodeAt(0));
-  const values=[];
-  let value=0,shift=0;
-  for(const byte of bytes){
-    value+=(byte&127)*Math.pow(2,shift);
-    if(byte&128){shift+=7;continue;}
-    const signed=(value%2===0)?value/2:-(value+1)/2;
-    values.push(signed);
-    value=0;shift=0;
-  }
-  if(shift!==0) throw new Error("Die Grenzdaten sind unvollständig.");
-  if(values.length%2!==0) throw new Error("Ungültige Grenzdaten.");
-  const result=[];
-  let lon=0,lat=0;
-  for(let i=0;i<values.length;i+=2){
-    lon+=values[i];lat+=values[i+1];
-    result.push([lat/1e7,lon/1e7]);
-  }
-  return result;
-}
-
-const boundary=decodeBoundary(boundaryBase64);
-if(boundary.length!==554) throw new Error(`Erwartet wurden 554 Grenzpunkte, erhalten: ${boundary.length}.`);
-
-const map=new LeafletMap("map",{zoomControl:true,scrollWheelZoom:true});
-new TileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+const map=new LeafletMap('map',{zoomControl:true,scrollWheelZoom:true}).setView([53.52,9.40],12);
+new TileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
   maxZoom:19,
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
 
-// Außenbereich abdunkeln; die vereinfachte Gemeindegrenze bildet das ausgesparte Innengebiet.
-const world=[
-  [85.05112878,-180],[85.05112878,180],
-  [-85.05112878,180],[-85.05112878,-180]
-];
-new Polygon([world,boundary],{
-  stroke:false,fill:true,fillColor:"#59636d",fillOpacity:.38,
-  fillRule:"evenodd",interactive:false
-}).addTo(map);
-
-// Gemeindegrenze als gut sichtbare Kontur.
-const boundaryLayer=new Polyline(boundary,{
-  color:"#e66a20",weight:3,opacity:.95,interactive:false
-}).addTo(map);
-
-// Radien und Marker werden nach der Maske gezeichnet und bleiben sichtbar/klickbar.
-for(const [type,lat,lon] of places){
-  const point=[lat,lon],color=colors[type];
-  new Circle(point,{radius:200,color,weight:2,fillColor:color,fillOpacity:.13}).addTo(map)
-    .bindPopup(`<strong>${type==="church"?"Kirche":type==="care"?"Senioren- und Pflegeeinrichtung":"Reetdachhaus"}</strong><br><small>200-m-Orientierungsradius</small>`);
-  new CircleMarker(point,{radius:7,color:"#fff",weight:2,fillColor:color,fillOpacity:1}).addTo(map)
-    .bindPopup(`<strong>${type==="church"?"Kirche":type==="care"?"Senioren- und Pflegeeinrichtung":"Reetdachhaus"}</strong><br><small>200-m-Orientierungsradius</small>`);
+// Fehler bei der Grenzüberlagerung dürfen die eigentliche Karte nicht verhindern.
+try{
+  const world=[[85.05112878,-180],[85.05112878,180],[-85.05112878,180],[-85.05112878,-180],[85.05112878,-180]];
+  new Polygon([world,boundary],{
+    stroke:false,fill:true,fillColor:'#59636d',fillOpacity:.32,
+    fillRule:'evenodd',interactive:false
+  }).addTo(map);
+  new Polyline(boundary,{color:'#e66a20',weight:3,opacity:.95,interactive:false}).addTo(map);
+}catch(error){
+  console.error('Gemeindegrenze konnte nicht dargestellt werden:',error);
 }
 
-map.fitBounds(boundaryLayer.getBounds(),{padding:[20,20]});
+const allBounds=[];
+for(const [type,lat,lon] of places){
+  const point=[lat,lon],color=colors[type];
+  const label=type==='church'?'Kirche':type==='care'?'Senioren- und Pflegeeinrichtung':'Reetdachhaus';
+  new Circle(point,{radius:200,color,weight:2,fillColor:color,fillOpacity:.13}).addTo(map)
+    .bindPopup(`<strong>${label}</strong><br><small>200-m-Orientierungsradius</small>`);
+  new CircleMarker(point,{radius:7,color:'#fff',weight:2,fillColor:color,fillOpacity:1}).addTo(map)
+    .bindPopup(`<strong>${label}</strong><br><small>200-m-Orientierungsradius</small>`);
+  allBounds.push(point);
+}
+map.fitBounds(allBounds,{padding:[24,24]});
 
-// Kompakte Standortbestimmung als Fadenkreuz-Button.
-const mapContainer=document.getElementById("map");
-const locationControl=document.createElement("div");
-locationControl.className="map-control location-control";
-const locationButton=document.createElement("button");
-locationButton.className="location-button";
-locationButton.type="button";
-locationButton.title="Mein Standort";
-locationButton.setAttribute("aria-label","Mein Standort");
+// Standort-Button im Kartenfeld
+const mapElement=document.getElementById('map');
+const locationControl=document.createElement('div');locationControl.className='location-control';
+const locationButton=document.createElement('button');locationButton.className='location-button';
+locationButton.type='button';locationButton.title='Mein Standort';locationButton.setAttribute('aria-label','Mein Standort');
 locationButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>';
-locationControl.appendChild(locationButton);
-mapContainer.appendChild(locationControl);
-
-let userAccuracyCircle=null,userPositionMarker=null;
-locationButton.addEventListener("click",()=>{
-  if(!navigator.geolocation){
-    locationButton.title="Standortbestimmung wird von diesem Browser nicht unterstützt.";
-    return;
-  }
-  locationButton.disabled=true;
-  locationButton.title="Standort wird ermittelt …";
+locationControl.appendChild(locationButton);mapElement.appendChild(locationControl);
+let accuracyCircle=null,userMarker=null;
+locationButton.addEventListener('click',()=>{
+  if(!navigator.geolocation){locationButton.title='Standortbestimmung wird nicht unterstützt.';return;}
+  locationButton.disabled=true;locationButton.title='Standort wird ermittelt …';
   navigator.geolocation.getCurrentPosition(position=>{
     const point=[position.coords.latitude,position.coords.longitude];
-    if(userAccuracyCircle) map.removeLayer(userAccuracyCircle);
-    if(userPositionMarker) map.removeLayer(userPositionMarker);
-    userAccuracyCircle=new Circle(point,{
-      radius:position.coords.accuracy,color:"#1769aa",weight:1.5,
-      fillColor:"#2787d8",fillOpacity:.12
-    }).addTo(map);
-    userPositionMarker=new CircleMarker(point,{
-      radius:6,color:"#fff",weight:2,fillColor:"#1674c8",fillOpacity:1
-    }).addTo(map).bindPopup("Dein ungefährer Standort");
-    map.setView(point,16);
-    locationButton.disabled=false;
-    locationButton.title="Mein Standort";
+    if(accuracyCircle)map.removeLayer(accuracyCircle);if(userMarker)map.removeLayer(userMarker);
+    accuracyCircle=new Circle(point,{radius:position.coords.accuracy,color:'#1769aa',weight:1.5,fillColor:'#2787d8',fillOpacity:.12}).addTo(map);
+    userMarker=new CircleMarker(point,{radius:6,color:'#fff',weight:2,fillColor:'#1674c8',fillOpacity:1}).addTo(map).bindPopup('Dein ungefährer Standort');
+    map.setView(point,16);locationButton.disabled=false;locationButton.title='Mein Standort';
   },error=>{
     locationButton.disabled=false;
-    locationButton.title=error.code===1?"Standortzugriff wurde nicht erlaubt.":"Standort konnte nicht ermittelt werden.";
+    locationButton.title=error.code===1?'Standortzugriff wurde nicht erlaubt.':'Standort konnte nicht ermittelt werden.';
   },{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
 });
 
-// Legende bleibt zunächst eingeklappt.
-const legendControl=document.createElement("div");
-legendControl.className="map-control legend-control";
-const legendButton=document.createElement("button");
-legendButton.className="legend-toggle";
-legendButton.type="button";
-legendButton.textContent="i";
-legendButton.title="Legende anzeigen";
-legendButton.setAttribute("aria-expanded","false");
-const legendPanel=document.createElement("div");
-legendPanel.className="legend-panel";
+// Legende ist standardmäßig eingeklappt.
+const legendControl=document.createElement('div');legendControl.className='legend-control';
+const legendButton=document.createElement('button');legendButton.className='legend-toggle';legendButton.type='button';legendButton.textContent='i';legendButton.title='Legende anzeigen';legendButton.setAttribute('aria-expanded','false');
+const legendPanel=document.createElement('div');legendPanel.className='legend-panel';
 legendPanel.innerHTML=`
   <strong>Legende</strong>
   <div class="legend-row"><span class="legend-dot" style="background:${colors.church}"></span>Kirchen</div>
@@ -297,15 +671,12 @@ legendPanel.innerHTML=`
   <div class="legend-row"><span class="legend-dot" style="background:${colors.thatched}"></span>Reetdachhäuser</div>
   <div class="legend-row"><span class="legend-radius"></span>200-m-Orientierungsradius</div>
   <div class="legend-row"><span class="legend-boundary"></span>Gemeindegrenze</div>
-  <div class="legend-row"><span class="legend-dot" style="background:#59636d;opacity:.5"></span>Außerhalb der Samtgemeinde</div>
-`;
-legendButton.addEventListener("click",()=>{
-  const open=legendControl.classList.toggle("open");
-  legendButton.setAttribute("aria-expanded",String(open));
-  legendButton.title=open?"Legende ausblenden":"Legende anzeigen";
+  <div class="legend-row"><span class="legend-dot" style="background:#59636d;opacity:.5"></span>Außerhalb der Samtgemeinde</div>`;
+legendButton.addEventListener('click',()=>{
+  const open=legendControl.classList.toggle('open');legendButton.setAttribute('aria-expanded',String(open));
+  legendButton.title=open?'Legende ausblenden':'Legende anzeigen';
 });
-legendControl.append(legendButton,legendPanel);
-mapContainer.appendChild(legendControl);
+legendControl.append(legendButton,legendPanel);mapElement.appendChild(legendControl);
 </script>
 </body>
 </html>
