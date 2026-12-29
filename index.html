@@ -38,24 +38,7 @@ footer{max-width:1250px;margin:0 auto;padding:0 16px 24px;color:var(--muted);fon
       <div class="key"><span class="dot" style="background:#7b4ca0"></span>Reetdachhäuser</div>
       <div class="key"><span class="dot" style="background:#d28a22;opacity:.22;border:2px solid #d28a22;width:17px;height:17px"></span>200-m-Orientierungsradius</div>
     </div>
-    <p id="status">Die Standorte werden geladen. Beim ersten Aufruf kann dies einen Moment dauern.</p>
-    <h2>Enthaltene Standorte</h2>
-    <ul id="locations">
-      <li>Martin-Luther-Kirche Fredenbeck</li>
-      <li>St.-Petri-Kirche Mulsum</li>
-      <li>Seniorenresidenz Heidtmanns Hof</li>
-      <li>Wohnpark Fredenbeck</li>
-      <li>Utspann – Zuhause für Menschen mit Demenz</li>
-      <li>Niedersachsenhof</li>
-      <li>Ulmenhof</li>
-      <li>RAISA-Tankstelle Fredenbeck</li>
-      <li>Esso-Tankstelle Fredenbeck</li>
-      <li>OIL!-Tankstelle Fredenbeck</li>
-      <li>Reetdachhaus – Osterende 15, Schwinge</li>
-      <li>Reetdachhaus – Osterende 20, Schwinge</li>
-      <li>Reetdachhaus – Burgstraße 6, Schwinge</li>
-      <li>Reetdachhaus – Burgstraße 61, Schwinge</li>
-    </ul>
+    <p id="status">Die Position ist direkt in der Karte hinterlegt.</p>
     <div class="note">
       <b>Wichtiger Hinweis</b><br>
       Die Kreise mit 200 Metern Radius dienen ausschließlich der Orientierung. Sie sind keine pauschal bestätigten gesetzlichen Verbotszonen. Für besonders brandempfindliche Gebäude und Anlagen gelten die jeweils maßgeblichen behördlichen Regelungen. Bei Kirchen, Krankenhäusern, Kinder- und Altersheimen gilt das Verbot nach § 23 Abs. 1 der 1. SprengV in unmittelbarer Nähe; hierfür ist kein pauschaler 200-m-Radius gesetzlich festgelegt.
@@ -64,63 +47,30 @@ footer{max-width:1250px;margin:0 auto;padding:0 16px 24px;color:var(--muted);fon
 </main>
 <footer>
   Herausgeber/Ansprechpartner: Feuerwehr der Samtgemeinde Fredenbeck. Kartengrundlage: © OpenStreetMap-Mitwirkende.
-  <br>Die Standortauswahl ist eine Arbeitsgrundlage und vor einer offiziellen Veröffentlichung fachlich und rechtlich zu prüfen.
+  <br>Die dargestellte Position wurde anhand der bereitgestellten Koordinaten eingetragen. Die Radien dienen der Orientierung und sind vor einer offiziellen Veröffentlichung fachlich und rechtlich zu prüfen.
 </footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
+// Alle Positionen sind fest in dieser Datei hinterlegt. Keine Geocoding-Abfragen beim Seitenaufruf.
 const places = [
- {name:"Martin-Luther-Kirche Fredenbeck",address:"Hauptstraße 76, 21717 Fredenbeck, Deutschland",type:"church",detail:"Kirche"},
- {name:"St.-Petri-Kirche Mulsum",address:"An der Kirche 1, 27449 Kutenholz-Mulsum, Deutschland",type:"church",detail:"Kirche"},
- {name:"Seniorenresidenz Heidtmanns Hof",address:"Schwingestraße 30, 21717 Fredenbeck, Deutschland",type:"care",detail:"Senioren- und Pflegeeinrichtung"},
- {name:"Wohnpark Fredenbeck",address:"Am Golfpark 1c, 21717 Fredenbeck, Deutschland",type:"care",detail:"Seniorenwohnen/Pflege"},
- {name:"Utspann – Zuhause für Menschen mit Demenz",address:"Vorfeldstraße 12, 21717 Fredenbeck-Wedel, Deutschland",type:"care",detail:"Pflegeeinrichtung"},
- {name:"Niedersachsenhof",address:"Ulmenstraße 6-8, 27449 Kutenholz, Deutschland",type:"care",detail:"Seniorenpflegeheim"},
- {name:"Ulmenhof",address:"Ulmenstraße 4, 27449 Kutenholz, Deutschland",type:"care",detail:"Seniorenpflegeheim"},
- {name:"RAISA-Tankstelle Fredenbeck",address:"Hauptstraße 7, 21717 Fredenbeck, Deutschland",type:"fuel",detail:"Tankstelle"},
- {name:"Esso-Tankstelle Fredenbeck",address:"Hauptstraße 22, 21717 Fredenbeck, Deutschland",type:"fuel",detail:"Tankstelle"},
- {name:"OIL!-Tankstelle Fredenbeck",address:"Hauptstraße 55, 21717 Fredenbeck, Deutschland",type:"fuel",detail:"Tankstelle"},
- {name:"Reetdachhaus – Osterende 15",address:"Osterende 15, 21717 Schwinge, Deutschland",type:"thatched",detail:"Reetdachhaus"},
- {name:"Reetdachhaus – Osterende 20",address:"Osterende 20, 21717 Schwinge, Deutschland",type:"thatched",detail:"Reetdachhaus"},
- {name:"Reetdachhaus – Burgstraße 6",address:"Burgstraße 6, 21717 Schwinge, Deutschland",type:"thatched",detail:"Reetdachhaus"},
- {name:"Reetdachhaus – Burgstraße 61",address:"Burgstraße 61, 21717 Schwinge, Deutschland",type:"thatched",detail:"Reetdachhaus"}
+  {lat:53.55558246099963, lng:9.386680333588679, type:"thatched", radius:200}
 ];
 const colors={church:"#b33a3a",care:"#356eae",fuel:"#d28a22",thatched:"#7b4ca0"};
-const map=L.map("map").setView([53.52,9.40],12);
+const categoryLabels={church:"Kirche",care:"Senioren- und Pflegeeinrichtung",fuel:"Tankstelle",thatched:"Reetdachhaus"};
+const map=L.map("map").setView([53.55558246099963,9.386680333588679],16);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
- maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
-const bounds=[];
-const status=document.getElementById("status");
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function geocode(address){
- const url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(address);
- const response=await fetch(url,{headers:{"Accept":"application/json"}});
- if(!response.ok) throw new Error("Geocoding nicht verfügbar");
- const data=await response.json();
- if(!data.length) return null;
- return [Number(data[0].lat),Number(data[0].lon)];
+for (const place of places) {
+  const point=[place.lat,place.lng];
+  const color=colors[place.type];
+  L.circle(point,{radius:place.radius,color,weight:2,fillColor:color,fillOpacity:.14}).addTo(map);
+  L.circleMarker(point,{radius:7,color:"#fff",weight:2,fillColor:color,fillOpacity:1})
+    .bindPopup(categoryLabels[place.type])
+    .addTo(map);
 }
-(async()=>{
- let done=0,failed=[];
- for(const p of places){
-   try{
-     const cached=localStorage.getItem("fredenbeck-geocode:"+p.address);
-     const point=cached?JSON.parse(cached):await geocode(p.address);
-     if(point && !cached) localStorage.setItem("fredenbeck-geocode:"+p.address,JSON.stringify(point));
-     if(point){
-       const color=colors[p.type];
-       L.circle(point,{radius:200,color,weight:2,fillColor:color,fillOpacity:.14}).addTo(map);
-       const marker=L.circleMarker(point,{radius:7,color:"#fff",weight:2,fillColor:color,fillOpacity:1}).addTo(map);
-       marker.bindPopup("<b>"+p.name+"</b>"+p.detail+"<br>Adresse: "+p.address+"<br><small>Der dargestellte Kreis (200 m) ist ein Orientierungsradius.</small>");
-       bounds.push(point);done++;
-     }else failed.push(p.name);
-   }catch(e){failed.push(p.name);}
-   status.textContent=`Standorte geladen: ${done} von ${places.length}.`;
-   await sleep(1100);
- }
- if(bounds.length) map.fitBounds(L.latLngBounds(bounds).pad(.12));
- status.textContent=`${done} von ${places.length} Standorten konnten auf der Karte dargestellt werden.`+(failed.length?" Nicht gefunden: "+failed.join(", "):"");
-})();
+document.getElementById("status").textContent=`${places.length} Standort mit fest hinterlegten Koordinaten geladen.`;
 </script>
 </body>
 </html>
