@@ -1,758 +1,311 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Feuerwerksverbotszonen – Samtgemeinde Fredenbeck</title>
-
-    <!-- Leaflet 2.0.0-beta.6 -->
-    <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css"
-    >
-
-    <script type="importmap">
-    {
-        "imports": {
-            "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js"
-        }
-    }
-    </script>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            font-family: Arial, Helvetica, sans-serif;
-            color: #263238;
-            background: #f4f6f8;
-        }
-
-        body {
-            display: flex;
-            flex-direction: column;
-        }
-
-        header {
-            background: #173b57;
-            color: white;
-            padding: 16px 22px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
-            z-index: 1000;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 23px;
-            font-weight: 700;
-            line-height: 1.25;
-        }
-
-        #map-container {
-            position: relative;
-            flex: 1;
-            min-height: 300px;
-        }
-
-        #map {
-            width: 100%;
-            height: 100%;
-            background: #e8edf0;
-        }
-
-        /* Standort-Button: gleiche Größe wie Zoom-Buttons */
-
-        .location-control {
-            margin-top: 10px !important;
-            clear: both;
-        }
-
-        .location-button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 30px;
-            height: 30px;
-            min-height: 30px;
-            padding: 0;
-            border: none;
-            border-radius: 0;
-            background: #fff;
-            color: #263238;
-            cursor: pointer;
-            box-shadow: none;
-        }
-
-        .location-button:hover {
-            background: #f4f4f4;
-        }
-
-        .location-button:disabled {
-            cursor: wait;
-            opacity: 0.6;
-        }
-
-        .location-button svg {
-            width: 18px;
-            height: 18px;
-        }
-
-        /* Legenden-Schaltfläche */
-
-        .legend-control {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 7px;
-        }
-
-        .legend-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 40px;
-            padding: 8px 12px;
-            border: none;
-            border-radius: 7px;
-            background: #fff;
-            color: #263238;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        }
-
-        .legend-toggle:hover {
-            background: #f0f4f7;
-        }
-
-        .legend-toggle svg {
-            width: 17px;
-            height: 17px;
-            transition: transform 0.2s ease;
-        }
-
-        .legend-toggle[aria-expanded="true"] svg {
-            transform: rotate(180deg);
-        }
-
-        /* Legende */
-
-        .legend {
-            display: none;
-            width: 255px;
-            padding: 13px 15px;
-            border-radius: 9px;
-            background: rgba(255,255,255,0.97);
-            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
-            font-size: 13px;
-        }
-
-        .legend.open {
-            display: block;
-        }
-
-        .legend h3 {
-            margin: 0 0 12px;
-            font-size: 15px;
-            color: #173b57;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 10px 0;
-            line-height: 1.3;
-        }
-
-        .legend-color {
-            display: block;
-            width: 14px;
-            height: 14px;
-            min-width: 14px;
-            border-radius: 50%;
-            border: 1px solid rgba(0,0,0,0.18);
-        }
-
-        .legend-radius {
-            display: block;
-            width: 14px;
-            height: 14px;
-            min-width: 14px;
-            border-radius: 50%;
-            border: 2px solid #777;
-            background: rgba(120,120,120,0.12);
-        }
-
-        .legend-location {
-            display: block;
-            width: 14px;
-            height: 14px;
-            min-width: 14px;
-            border-radius: 50%;
-            background: #1677ff;
-            border: 2px solid white;
-            box-shadow: 0 0 0 1px #1677ff;
-        }
-
-        /* Footer */
-
-        footer {
-            background: #fff;
-            border-top: 1px solid #dce2e6;
-            padding: 10px 18px;
-            font-size: 12px;
-            line-height: 1.5;
-            color: #58656e;
-        }
-
-        .leaflet-popup-content {
-            font-size: 14px;
-            font-weight: 600;
-            margin: 11px 15px;
-        }
-
-        .leaflet-popup-content-wrapper {
-            border-radius: 7px;
-        }
-
-        /* Mobile */
-
-        @media (max-width: 600px) {
-
-            header {
-                padding: 12px 10px;
-            }
-
-            header h1 {
-                font-size: clamp(10px, 3.25vw, 14px);
-                line-height: 1.2;
-                white-space: nowrap;
-                letter-spacing: -0.3px;
-            }
-
-            .legend-control {
-                top: 10px;
-                right: 10px;
-                gap: 6px;
-            }
-
-            .legend-toggle {
-                min-height: 38px;
-                padding: 7px 10px;
-                font-size: 12px;
-            }
-
-            .legend {
-                width: 225px;
-                padding: 11px 13px;
-                font-size: 12px;
-            }
-
-            .legend h3 {
-                font-size: 14px;
-                margin-bottom: 10px;
-            }
-
-            .legend-item {
-                gap: 9px;
-                margin: 9px 0;
-            }
-
-            footer {
-                padding: 8px 11px;
-                font-size: 10px;
-                line-height: 1.4;
-            }
-        }
-
-        @media (max-width: 350px) {
-            header h1 {
-                font-size: 9px;
-                letter-spacing: -0.4px;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feuerwerksverbotszonen – Samtgemeinde Fredenbeck</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css"
+ integrity="sha256-WdbqLCPNz8wdI4pj0sgfro615mrVokisx2mybHOChVA=" crossorigin="anonymous">
+<script type="importmap">
+{
+  "imports": {
+    "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js"
+  },
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js": "sha256-RqF/E7qF7DYVATBN4l6jjpURKgUVQGkFS9SAjMj1DD8="
+  }
+}
+</script>
+<style>
+:root{--ink:#17212b;--muted:#5d6873;--line:#dce2e7;--panel:#fff;--bg:#f4f6f8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 20px;background:#17324d;color:#fff}
+header h1{font-size:clamp(.95rem,2.4vw,1.65rem);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+main{max-width:1500px;margin:auto;padding:14px}
+#map{height:min(78vh,900px);min-height:480px;border:1px solid var(--line);border-radius:12px;z-index:1;overflow:hidden}
+footer{max-width:1500px;margin:0 auto;padding:0 16px 18px;color:var(--muted);font-size:.78rem}
+.leaflet-popup-content{font-size:14px;margin:10px 12px}
+.map-control{position:absolute;z-index:1000}
+.location-button,.legend-toggle{width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:0;border-radius:4px;background:#fff;color:#222;box-shadow:0 1px 5px #0006;display:grid;place-items:center;cursor:pointer}
+.location-button svg{width:18px;height:18px;display:block}
+.location-button:disabled{opacity:.55;cursor:wait}
+.location-control{top:80px;left:10px}
+.legend-control{top:10px;right:10px;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.legend-toggle{font-size:18px;font-weight:600;line-height:1}
+.legend-panel{display:none;width:min(270px,calc(100vw - 72px));padding:12px 14px;background:#fff;border:1px solid #cbd2d9;border-radius:8px;box-shadow:0 2px 10px #0003;font-size:13px}
+.legend-control.open .legend-panel{display:block}
+.legend-panel strong{display:block;margin-bottom:8px;font-size:14px}
+.legend-row{display:flex;align-items:center;gap:9px;margin:7px 0}
+.legend-dot{width:12px;height:12px;border-radius:50%;flex:none}
+.legend-radius{width:16px;height:16px;border:2px solid #68737d;background:#68737d22;border-radius:50%;flex:none}
+.legend-boundary{width:18px;height:0;border-top:3px solid #e66a20;flex:none}
+@media(max-width:600px){
+ header{padding:12px 10px}
+ header h1{font-size:clamp(.78rem,3.35vw,1.05rem);letter-spacing:-.025em}
+ main{padding:8px}
+ #map{height:calc(100dvh - 116px);min-height:420px;border-radius:8px}
+ footer{padding:0 10px 12px;font-size:.72rem}
+}
+</style>
 </head>
-
 <body>
-
-<header>
-    <h1>Feuerwerksverbotszonen – Samtgemeinde Fredenbeck</h1>
-</header>
-
-<div id="map-container">
-
-    <div id="map"></div>
-
-    <!-- Legende -->
-    <div class="legend-control">
-
-        <button
-            class="legend-toggle"
-            id="legendToggle"
-            type="button"
-            aria-expanded="false"
-            aria-controls="legend"
-        >
-            <span>Legende</span>
-
-            <svg viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="currentColor"
-                 stroke-width="2"
-                 stroke-linecap="round"
-                 stroke-linejoin="round"
-                 aria-hidden="true">
-                <path d="m6 9 6 6 6-6"></path>
-            </svg>
-        </button>
-
-        <div class="legend" id="legend">
-
-            <h3>Kartensymbole</h3>
-
-            <div class="legend-item">
-                <span class="legend-color" style="background:#b33a3a;"></span>
-                <span>Kirchen</span>
-            </div>
-
-            <div class="legend-item">
-                <span class="legend-color" style="background:#356eae;"></span>
-                <span>Senioren- und Pflegeeinrichtungen</span>
-            </div>
-
-            <div class="legend-item">
-                <span class="legend-color" style="background:#d28a22;"></span>
-                <span>Tankstellen</span>
-            </div>
-
-            <div class="legend-item">
-                <span class="legend-color" style="background:#7b4ca0;"></span>
-                <span>Reetdachhäuser</span>
-            </div>
-
-            <div class="legend-item">
-                <span class="legend-radius"></span>
-                <span>200-m-Orientierungsradius</span>
-            </div>
-
-            <div class="legend-item">
-                <span class="legend-location"></span>
-                <span>Mein Standort</span>
-            </div>
-
-        </div>
-    </div>
-
-</div>
-
+<header><h1>Feuerwerksverbotszonen – Samtgemeinde Fredenbeck</h1></header>
+<main><div id="map" aria-label="Interaktive Orientierungskarte der Samtgemeinde Fredenbeck"></div></main>
 <footer>
-    Diese Karte dient ausschließlich der allgemeinen Orientierung.
-    Die dargestellten 200-m-Radien sind keine pauschale rechtliche
-    Festlegung von Feuerwerksverbotszonen. Maßgeblich sind die
-    gesetzlichen Regelungen und gegebenenfalls örtliche Allgemeinverfügungen.
+Diese Karte dient ausschließlich der allgemeinen Orientierung. Die dargestellten 200-m-Radien sind keine pauschale rechtliche Festlegung von Feuerwerksverbotszonen. Maßgeblich sind die gesetzlichen Regelungen und gegebenenfalls örtliche Allgemeinverfügungen.
+<br>Grenzdaten: © Samtgemeinde Fredenbeck (bereitgestellte Originalgeometrie, für die Darstellung vereinfacht). Kartengrundlage: © OpenStreetMap-Mitwirkende (ODbL).
 </footer>
 
 <script type="module">
+import {LeafletMap,TileLayer,Circle,CircleMarker,Polygon,Polyline} from "leaflet";
 
-    import {
-        LeafletMap,
-        TileLayer,
-        Circle,
-        CircleMarker,
-        Control
-    } from "leaflet";
+const colors={
+  church:"#b33a3a",
+  care:"#356eae",
+  fuel:"#d28a22",
+  thatched:"#7b4ca0"
+};
 
-    // --------------------------------------------------
-    // FESTE STANDORTKOORDINATEN
-    // --------------------------------------------------
+// Die 15 Standorte verwenden feste Koordinaten; es findet kein Geocoding statt.
+const places=[
+  ["church",53.52460899041031,9.41856537341077],
+  ["church",53.51215125201714,9.30075026768905],
+  ["care",53.52734469234900,9.39320221342041],
+  ["care",53.50221153791212,9.40376551055967],
+  ["care",53.52720533735410,9.42432436924187],
+  ["care",53.47812569909337,9.32246998648539],
+  ["care",53.47814315943876,9.32182453438880],
+  ["care",53.51724153654699,9.30537744309835],
+  ["thatched",53.55558246099963,9.38668033358868],
+  ["thatched",53.54966000000000,9.38430300000000],
+  ["thatched",53.54953912655635,9.38724018620098],
+  ["thatched",53.54923763156550,9.38779838841572],
+  ["thatched",53.54709868124273,9.37905077297431],
+  ["thatched",53.54369342482216,9.35488003034584],
+  ["thatched",53.55222225673856,9.36343130675544]
+];
 
-    const places = [
+// Vereinfachte Grenzlinie aus der bereitgestellten Originalgeometrie.
+// Douglas-Peucker in UTM 32N mit 5 m Toleranz; Originaldatei bleibt unverändert.
+// Die 554 Stützpunkte sind auf 1e-7 Grad quantisiert und verlustfrei codiert.
+const boundaryBase64=`
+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
+vgLqAg==
+`;
 
-        // KIRCHEN
-        {
-            lat: 53.524608990410314,
-            lng: 9.418565373410766,
-            type: "kirche",
-            radius: 200
-        },
-        {
-            lat: 53.51215125201714,
-            lng: 9.300750267689049,
-            type: "kirche",
-            radius: 200
-        },
+function decodeBoundary(encoded){
+  const bytes=Uint8Array.from(atob(encoded.replace(/\s/g,"")),c=>c.charCodeAt(0));
+  const values=[];
+  let value=0,shift=0;
+  for(const byte of bytes){
+    value+=(byte&127)*Math.pow(2,shift);
+    if(byte&128){shift+=7;continue;}
+    const signed=(value%2===0)?value/2:-(value+1)/2;
+    values.push(signed);
+    value=0;shift=0;
+  }
+  if(shift!==0) throw new Error("Die Grenzdaten sind unvollständig.");
+  if(values.length%2!==0) throw new Error("Ungültige Grenzdaten.");
+  const result=[];
+  let lon=0,lat=0;
+  for(let i=0;i<values.length;i+=2){
+    lon+=values[i];lat+=values[i+1];
+    result.push([lat/1e7,lon/1e7]);
+  }
+  return result;
+}
 
-        // SENIOREN- UND PFLEGEEINRICHTUNGEN
-        {
-            lat: 53.527344692349004,
-            lng: 9.393202213420409,
-            type: "senioren",
-            radius: 200
-        },
-        {
-            lat: 53.50221153791212,
-            lng: 9.403765510559671,
-            type: "senioren",
-            radius: 200
-        },
-        {
-            lat: 53.5272053373541,
-            lng: 9.42432436924187,
-            type: "senioren",
-            radius: 200
-        },
-        {
-            lat: 53.47812569909337,
-            lng: 9.322469986485393,
-            type: "senioren",
-            radius: 200
-        },
-        {
-            lat: 53.47814315943876,
-            lng: 9.321824534388803,
-            type: "senioren",
-            radius: 200
-        },
-        {
-            lat: 53.51724153654699,
-            lng: 9.305377443098347,
-            type: "senioren",
-            radius: 200
-        },
+const boundary=decodeBoundary(boundaryBase64);
+if(boundary.length!==554) throw new Error(`Erwartet wurden 554 Grenzpunkte, erhalten: ${boundary.length}.`);
 
-        // REETDACHHÄUSER
-        {
-            lat: 53.55558246099963,
-            lng: 9.386680333588679,
-            type: "reet",
-            radius: 200
-        },
-        {
-            lat: 53.549660,
-            lng: 9.384303,
-            type: "reet",
-            radius: 200
-        },
-        {
-            lat: 53.54953912655635,
-            lng: 9.387240186200978,
-            type: "reet",
-            radius: 200
-        },
-        {
-            lat: 53.549237631565504,
-            lng: 9.387798388415721,
-            type: "reet",
-            radius: 200
-        },
-        {
-            lat: 53.54709868124273,
-            lng: 9.379050772974308,
-            type: "reet",
-            radius: 200
-        },
-        {
-            lat: 53.54369342482216,
-            lng: 9.354880030345837,
-            type: "reet",
-            radius: 200
-        },
-        {
-            lat: 53.55222225673856,
-            lng: 9.363431306755443,
-            type: "reet",
-            radius: 200
-        }
+const map=new LeafletMap("map",{zoomControl:true,scrollWheelZoom:true});
+new TileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+  maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
 
-    ];
+// Außenbereich abdunkeln; die vereinfachte Gemeindegrenze bildet das ausgesparte Innengebiet.
+const world=[
+  [85.05112878,-180],[85.05112878,180],
+  [-85.05112878,180],[-85.05112878,-180]
+];
+new Polygon([world,boundary],{
+  stroke:false,fill:true,fillColor:"#59636d",fillOpacity:.38,
+  fillRule:"evenodd",interactive:false
+}).addTo(map);
 
-    // --------------------------------------------------
-    // FARBEN UND KATEGORIEN
-    // --------------------------------------------------
+// Gemeindegrenze als gut sichtbare Kontur.
+const boundaryLayer=new Polyline(boundary,{
+  color:"#e66a20",weight:3,opacity:.95,interactive:false
+}).addTo(map);
 
-    const colors = {
-        kirche: "#b33a3a",
-        senioren: "#356eae",
-        tankstelle: "#d28a22",
-        reet: "#7b4ca0"
-    };
+// Radien und Marker werden nach der Maske gezeichnet und bleiben sichtbar/klickbar.
+for(const [type,lat,lon] of places){
+  const point=[lat,lon],color=colors[type];
+  new Circle(point,{radius:200,color,weight:2,fillColor:color,fillOpacity:.13}).addTo(map)
+    .bindPopup(`<strong>${type==="church"?"Kirche":type==="care"?"Senioren- und Pflegeeinrichtung":"Reetdachhaus"}</strong><br><small>200-m-Orientierungsradius</small>`);
+  new CircleMarker(point,{radius:7,color:"#fff",weight:2,fillColor:color,fillOpacity:1}).addTo(map)
+    .bindPopup(`<strong>${type==="church"?"Kirche":type==="care"?"Senioren- und Pflegeeinrichtung":"Reetdachhaus"}</strong><br><small>200-m-Orientierungsradius</small>`);
+}
 
-    const categoryLabels = {
-        kirche: "Kirche",
-        senioren: "Senioren- und Pflegeeinrichtung",
-        tankstelle: "Tankstelle",
-        reet: "Reetdachhaus"
-    };
+map.fitBounds(boundaryLayer.getBounds(),{padding:[20,20]});
 
-    // --------------------------------------------------
-    // KARTE INITIALISIEREN
-    // --------------------------------------------------
+// Kompakte Standortbestimmung als Fadenkreuz-Button.
+const mapContainer=document.getElementById("map");
+const locationControl=document.createElement("div");
+locationControl.className="map-control location-control";
+const locationButton=document.createElement("button");
+locationButton.className="location-button";
+locationButton.type="button";
+locationButton.title="Mein Standort";
+locationButton.setAttribute("aria-label","Mein Standort");
+locationButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>';
+locationControl.appendChild(locationButton);
+mapContainer.appendChild(locationControl);
 
-    const map = new LeafletMap("map", {
-        zoomControl: true,
-        scrollWheelZoom: true
-    });
-
-    new TileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-            attribution:
-                '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-            maxZoom: 19
-        }
-    ).addTo(map);
-
-    // --------------------------------------------------
-    // LEGENDE EIN-/AUSKLAPPEN
-    // --------------------------------------------------
-
-    const legendToggle = document.getElementById("legendToggle");
-    const legend = document.getElementById("legend");
-
-    legendToggle.addEventListener("click", () => {
-
-        const isOpen = legend.classList.toggle("open");
-
-        legendToggle.setAttribute(
-            "aria-expanded",
-            String(isOpen)
-        );
-
-    });
-
-    // --------------------------------------------------
-    // STANDORT-BUTTON
-    // --------------------------------------------------
-
-    let userMarker = null;
-    let userAccuracyCircle = null;
-
-    class LocationControl extends Control {
-
-        onAdd() {
-
-            const container = document.createElement("div");
-            container.className =
-                "leaflet-bar location-control";
-
-            const button = document.createElement("button");
-
-            button.type = "button";
-            button.className = "location-button";
-            button.title = "Eigenen Standort anzeigen";
-            button.setAttribute(
-                "aria-label",
-                "Eigenen Standort anzeigen"
-            );
-
-            button.innerHTML = `
-                <svg viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="2"
-                     stroke-linecap="round"
-                     stroke-linejoin="round"
-                     aria-hidden="true">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M12 2v3"></path>
-                    <path d="M12 19v3"></path>
-                    <path d="M2 12h3"></path>
-                    <path d="M19 12h3"></path>
-                    <circle cx="12" cy="12" r="9"></circle>
-                </svg>
-            `;
-
-            container.appendChild(button);
-
-            button.addEventListener("click", (event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                locateUser(button);
-            });
-
-            return container;
-        }
-    }
-
-    new LocationControl({
-        position: "topleft"
+let userAccuracyCircle=null,userPositionMarker=null;
+locationButton.addEventListener("click",()=>{
+  if(!navigator.geolocation){
+    locationButton.title="Standortbestimmung wird von diesem Browser nicht unterstützt.";
+    return;
+  }
+  locationButton.disabled=true;
+  locationButton.title="Standort wird ermittelt …";
+  navigator.geolocation.getCurrentPosition(position=>{
+    const point=[position.coords.latitude,position.coords.longitude];
+    if(userAccuracyCircle) map.removeLayer(userAccuracyCircle);
+    if(userPositionMarker) map.removeLayer(userPositionMarker);
+    userAccuracyCircle=new Circle(point,{
+      radius:position.coords.accuracy,color:"#1769aa",weight:1.5,
+      fillColor:"#2787d8",fillOpacity:.12
     }).addTo(map);
+    userPositionMarker=new CircleMarker(point,{
+      radius:6,color:"#fff",weight:2,fillColor:"#1674c8",fillOpacity:1
+    }).addTo(map).bindPopup("Dein ungefährer Standort");
+    map.setView(point,16);
+    locationButton.disabled=false;
+    locationButton.title="Mein Standort";
+  },error=>{
+    locationButton.disabled=false;
+    locationButton.title=error.code===1?"Standortzugriff wurde nicht erlaubt.":"Standort konnte nicht ermittelt werden.";
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+});
 
-    // --------------------------------------------------
-    // EIGENEN STANDORT ERMITTELN
-    // --------------------------------------------------
-
-    function locateUser(button) {
-
-        if (!navigator.geolocation) {
-            button.title =
-                "Dein Browser unterstützt keine Standortbestimmung.";
-            return;
-        }
-
-        button.disabled = true;
-        button.title = "Standort wird ermittelt …";
-
-        navigator.geolocation.getCurrentPosition(
-
-            function(position) {
-
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-                const accuracy = position.coords.accuracy;
-
-                const userPosition = [lat, lng];
-
-                // Alte Standortanzeige entfernen
-                if (userMarker) {
-                    map.removeLayer(userMarker);
-                }
-
-                if (userAccuracyCircle) {
-                    map.removeLayer(userAccuracyCircle);
-                }
-
-                // Genauigkeitskreis
-                userAccuracyCircle = new Circle(userPosition, {
-                    radius: accuracy,
-                    color: "#1677ff",
-                    weight: 1,
-                    fillColor: "#1677ff",
-                    fillOpacity: 0.10,
-                    interactive: false
-                }).addTo(map);
-
-                // Eigener Standort
-                userMarker = new CircleMarker(userPosition, {
-                    radius: 8,
-                    color: "#ffffff",
-                    weight: 3,
-                    fillColor: "#1677ff",
-                    fillOpacity: 1
-                }).addTo(map);
-
-                userMarker.bindPopup(
-                    "Dein aktueller Standort"
-                );
-
-                map.setView(userPosition, 16);
-
-                button.title =
-                    "Standort aktualisiert (Genauigkeit ca. " +
-                    Math.round(accuracy) + " m)";
-
-                button.disabled = false;
-            },
-
-            function(error) {
-
-                let message;
-
-                switch (error.code) {
-                    case error.PERMISSION_DENIED:
-                        message =
-                            "Standortfreigabe wurde nicht erlaubt.";
-                        break;
-
-                    case error.POSITION_UNAVAILABLE:
-                        message =
-                            "Standort konnte nicht ermittelt werden.";
-                        break;
-
-                    case error.TIMEOUT:
-                        message =
-                            "Zeitüberschreitung bei der Standortbestimmung.";
-                        break;
-
-                    default:
-                        message =
-                            "Unbekannter Fehler bei der Standortbestimmung.";
-                }
-
-                button.title = message;
-                button.disabled = false;
-            },
-
-            {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 30000
-            }
-        );
-    }
-
-    // --------------------------------------------------
-    // MARKER UND 200-M-KREISE ERSTELLEN
-    // --------------------------------------------------
-
-    const bounds = [];
-
-    places.forEach(place => {
-
-        const position = [place.lat, place.lng];
-        const color = colors[place.type];
-        const category = categoryLabels[place.type];
-
-        // 200-m-Orientierungskreis
-        const circle = new Circle(position, {
-            radius: place.radius,
-            color: color,
-            weight: 2,
-            opacity: 0.85,
-            fillColor: color,
-            fillOpacity: 0.13,
-            interactive: true
-        }).addTo(map);
-
-        circle.bindPopup(category);
-
-        // Mittelpunkt-Marker
-        const marker = new CircleMarker(position, {
-            radius: 7,
-            color: "#ffffff",
-            weight: 2,
-            fillColor: color,
-            fillOpacity: 1
-        }).addTo(map);
-
-        marker.bindPopup(category);
-
-        bounds.push(position);
-
-    });
-
-    // --------------------------------------------------
-    // KARTENAUSSCHNITT
-    // --------------------------------------------------
-
-    if (bounds.length > 0) {
-
-        map.fitBounds(bounds, {
-            padding: [35, 35]
-        });
-
-    } else {
-
-        map.setView([53.53, 9.38], 12);
-
-    }
-
+// Legende bleibt zunächst eingeklappt.
+const legendControl=document.createElement("div");
+legendControl.className="map-control legend-control";
+const legendButton=document.createElement("button");
+legendButton.className="legend-toggle";
+legendButton.type="button";
+legendButton.textContent="i";
+legendButton.title="Legende anzeigen";
+legendButton.setAttribute("aria-expanded","false");
+const legendPanel=document.createElement("div");
+legendPanel.className="legend-panel";
+legendPanel.innerHTML=`
+  <strong>Legende</strong>
+  <div class="legend-row"><span class="legend-dot" style="background:${colors.church}"></span>Kirchen</div>
+  <div class="legend-row"><span class="legend-dot" style="background:${colors.care}"></span>Senioren- und Pflegeeinrichtungen</div>
+  <div class="legend-row"><span class="legend-dot" style="background:${colors.fuel}"></span>Tankstellen</div>
+  <div class="legend-row"><span class="legend-dot" style="background:${colors.thatched}"></span>Reetdachhäuser</div>
+  <div class="legend-row"><span class="legend-radius"></span>200-m-Orientierungsradius</div>
+  <div class="legend-row"><span class="legend-boundary"></span>Gemeindegrenze</div>
+  <div class="legend-row"><span class="legend-dot" style="background:#59636d;opacity:.5"></span>Außerhalb der Samtgemeinde</div>
+`;
+legendButton.addEventListener("click",()=>{
+  const open=legendControl.classList.toggle("open");
+  legendButton.setAttribute("aria-expanded",String(open));
+  legendButton.title=open?"Legende ausblenden":"Legende anzeigen";
+});
+legendControl.append(legendButton,legendPanel);
+mapContainer.appendChild(legendControl);
 </script>
-
 </body>
 </html>
