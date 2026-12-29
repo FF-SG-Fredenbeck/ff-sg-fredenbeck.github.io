@@ -1,86 +1,420 @@
+
 <!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>Feuerwerksverbotszonen – Samtgemeinde Fredenbeck</title>
+
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 <style>
-:root{--ink:#17212b;--muted:#5d6873;--line:#dce2e7;--panel:#fff;--bg:#f4f6f8}
-*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-header{padding:18px 22px;background:#17324d;color:white}header h1{font-size:clamp(1.25rem,3vw,1.8rem);margin:0 0 5px}header p{margin:0;color:#e3edf5}
-main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
-#map{height:min(72vh,760px);min-height:480px;border-radius:12px;border:1px solid var(--line);z-index:1}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.panel h2{font-size:1.05rem;margin:0 0 12px}.legend{display:grid;gap:10px;margin-bottom:16px}
-.key{display:flex;align-items:center;gap:9px;font-size:.92rem}.dot{width:12px;height:12px;border-radius:50%;flex:none}
-.note{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
-#status{font-size:.85rem;color:var(--muted);margin:0 0 12px}
-ul{padding-left:19px;margin:0}li{margin:0 0 9px;font-size:.9rem}
-footer{max-width:1250px;margin:0 auto;padding:0 16px 24px;color:var(--muted);font-size:.8rem}
-.leaflet-popup-content{font-size:14px}.leaflet-popup-content b{display:block;margin-bottom:4px}
-@media(max-width:850px){main{grid-template-columns:1fr}#map{height:60vh;min-height:420px}.panel{order:2}}
+:root {
+  --ink: #17212b;
+  --muted: #5d6873;
+  --line: #dce2e7;
+  --panel: #fff;
+  --bg: #f4f6f8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+header {
+  padding: 18px 22px;
+  background: #17324d;
+  color: white;
+}
+
+header h1 {
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  margin: 0 0 5px;
+}
+
+header p {
+  margin: 0;
+  color: #e3edf5;
+}
+
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+}
+
+#map {
+  height: min(72vh, 760px);
+  min-height: 480px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  z-index: 1;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.panel h2 {
+  font-size: 1.05rem;
+  margin: 0 0 12px;
+}
+
+.legend {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: .92rem;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.note {
+  font-size: .88rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+#status {
+  font-size: .85rem;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+footer {
+  max-width: 1250px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.leaflet-popup-content {
+  font-size: 14px;
+}
+
+.leaflet-popup-content b {
+  display: block;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 850px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+
+  #map {
+    height: 60vh;
+    min-height: 420px;
+  }
+
+  .panel {
+    order: 2;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <header>
   <h1>Feuerwerksverbotszonen – Samtgemeinde Fredenbeck</h1>
   <p>Orientierungskarte zu öffentlich bekannten Einrichtungen und Anlagen</p>
 </header>
+
 <main>
+
   <div id="map" aria-label="Interaktive Karte der Samtgemeinde Fredenbeck"></div>
+
   <aside class="panel">
+
     <h2>Legende</h2>
+
     <div class="legend">
-      <div class="key"><span class="dot" style="background:#b33a3a"></span>Kirchen</div>
-      <div class="key"><span class="dot" style="background:#356eae"></span>Senioren- und Pflegeeinrichtungen</div>
-      <div class="key"><span class="dot" style="background:#d28a22"></span>Tankstellen</div>
-      <div class="key"><span class="dot" style="background:#7b4ca0"></span>Reetdachhäuser</div>
-      <div class="key"><span class="dot" style="background:#d28a22;opacity:.22;border:2px solid #d28a22;width:17px;height:17px"></span>200-m-Orientierungsradius</div>
+
+      <div class="key">
+        <span class="dot" style="background:#b33a3a"></span>
+        Kirchen
+      </div>
+
+      <div class="key">
+        <span class="dot" style="background:#356eae"></span>
+        Senioren- und Pflegeeinrichtungen
+      </div>
+
+      <div class="key">
+        <span class="dot" style="background:#d28a22"></span>
+        Tankstellen
+      </div>
+
+      <div class="key">
+        <span class="dot" style="background:#7b4ca0"></span>
+        Reetdachhäuser
+      </div>
+
+      <div class="key">
+        <span class="dot" style="background:#d28a22;opacity:.22;border:2px solid #d28a22;width:17px;height:17px"></span>
+        200-m-Orientierungsradius
+      </div>
+
     </div>
-    <p id="status">Die Position ist direkt in der Karte hinterlegt.</p>
+
+    <p id="status">
+      Die Positionen sind direkt in der Karte hinterlegt.
+    </p>
+
     <div class="note">
       <b>Wichtiger Hinweis</b><br>
-      Die Kreise mit 200 Metern Radius dienen ausschließlich der Orientierung. Sie sind keine pauschal bestätigten gesetzlichen Verbotszonen. Für besonders brandempfindliche Gebäude und Anlagen gelten die jeweils maßgeblichen behördlichen Regelungen. Bei Kirchen, Krankenhäusern, Kinder- und Altersheimen gilt das Verbot nach § 23 Abs. 1 der 1. SprengV in unmittelbarer Nähe; hierfür ist kein pauschaler 200-m-Radius gesetzlich festgelegt.
+
+      Die Kreise mit 200 Metern Radius dienen ausschließlich
+      der Orientierung. Sie sind keine pauschal bestätigten
+      gesetzlichen Verbotszonen.
+
+      Für besonders brandempfindliche Gebäude und Anlagen
+      gelten die jeweils maßgeblichen behördlichen Regelungen.
+
+      Bei Kirchen, Krankenhäusern, Kinder- und Altersheimen
+      gilt das Verbot nach § 23 Abs. 1 der 1. SprengV in
+      unmittelbarer Nähe; hierfür ist kein pauschaler
+      200-m-Radius gesetzlich festgelegt.
     </div>
+
   </aside>
+
 </main>
+
 <footer>
-  Herausgeber/Ansprechpartner: Feuerwehr der Samtgemeinde Fredenbeck. Kartengrundlage: © OpenStreetMap-Mitwirkende.
-  <br>Die dargestellte Position wurde anhand der bereitgestellten Koordinaten eingetragen. Die Radien dienen der Orientierung und sind vor einer offiziellen Veröffentlichung fachlich und rechtlich zu prüfen.
+  Herausgeber/Ansprechpartner: Feuerwehr der Samtgemeinde Fredenbeck.
+  Kartengrundlage: © OpenStreetMap-Mitwirkende.
+  <br>
+  Die dargestellten Positionen wurden anhand der bereitgestellten
+  Koordinaten eingetragen. Die Radien dienen der Orientierung und
+  sind vor einer offiziellen Veröffentlichung fachlich und rechtlich
+  zu prüfen.
 </footer>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
-// Alle Positionen sind fest in dieser Datei hinterlegt. Keine Geocoding-Abfragen beim Seitenaufruf.
+
+// ============================================
+// STANDORTE
+// ============================================
+
+// Alle Koordinaten sind fest hinterlegt.
+// Keine Geocoding-Abfragen beim Seitenaufruf.
+
 const places = [
-  // Reetdachhäuser – Koordinaten vom Nutzer bereitgestellt
-  {lat:53.55558246099963, lng:9.386680333588679, type:"thatched", radius:200},
-  {lat:53.549660, lng:9.384303, type:"thatched", radius:200},
-  {lat:53.54953912655635, lng:9.387240186200978, type:"thatched", radius:200},
-  {lat:53.549237631565504, lng:9.387798388415721, type:"thatched", radius:200},
-  {lat:53.54709868124273, lng:9.379050772974308, type:"thatched", radius:200},
-  {lat:53.54369342482216, lng:9.354880030345837, type:"thatched", radius:200},
-  {lat:53.55222225673856, lng:9.363431306755443, type:"thatched", radius:200}
+
+  // Reetdachhäuser
+
+  {
+    lat: 53.55558246099963,
+    lng: 9.386680333588679,
+    type: "thatched",
+    radius: 200
+  },
+
+  {
+    lat: 53.549660,
+    lng: 9.384303,
+    type: "thatched",
+    radius: 200
+  },
+
+  {
+    lat: 53.54953912655635,
+    lng: 9.387240186200978,
+    type: "thatched",
+    radius: 200
+  },
+
+  {
+    lat: 53.549237631565504,
+    lng: 9.387798388415721,
+    type: "thatched",
+    radius: 200
+  },
+
+  {
+    lat: 53.54709868124273,
+    lng: 9.379050772974308,
+    type: "thatched",
+    radius: 200
+  },
+
+  {
+    lat: 53.54369342482216,
+    lng: 9.354880030345837,
+    type: "thatched",
+    radius: 200
+  },
+
+  {
+    lat: 53.55222225673856,
+    lng: 9.363431306755443,
+    type: "thatched",
+    radius: 200
+  }
+
 ];
-const colors={church:"#b33a3a",care:"#356eae",fuel:"#d28a22",thatched:"#7b4ca0"};
-const categoryLabels={church:"Kirche",care:"Senioren- und Pflegeeinrichtung",fuel:"Tankstelle",thatched:"Reetdachhaus"};
-const map=L.map("map").setView([53.5495,9.3760],14);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-  maxZoom:19,
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
-const markerBounds=[];
+
+
+// ============================================
+// KATEGORIEN UND FARBEN
+// ============================================
+
+const colors = {
+  church: "#b33a3a",
+  care: "#356eae",
+  fuel: "#d28a22",
+  thatched: "#7b4ca0"
+};
+
+const categoryLabels = {
+  church: "Kirche",
+  care: "Senioren- und Pflegeeinrichtung",
+  fuel: "Tankstelle",
+  thatched: "Reetdachhaus"
+};
+
+
+// ============================================
+// KARTE INITIALISIEREN
+// ============================================
+
+const map = L.map("map").setView(
+  [53.5495, 9.3760],
+  14
+);
+
+
+// OpenStreetMap-Kartenhintergrund
+
+L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+    maxZoom: 19,
+
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }
+).addTo(map);
+
+
+// ============================================
+// MARKER UND RADien ERSTELLEN
+// ============================================
+
+const markerBounds = [];
+
 for (const place of places) {
-  const point=[place.lat,place.lng];
+
+  const point = [place.lat, place.lng];
+
   markerBounds.push(point);
-  const color=colors[place.type];
-  L.circle(point,{radius:place.radius,color,weight:2,fillColor:color,fillOpacity:.14}).addTo(map);
-  L.circleMarker(point,{radius:7,color:"#fff",weight:2,fillColor:color,fillOpacity:1})
-    .bindPopup(categoryLabels[place.type])
-    .addTo(map);
+
+  const color = colors[place.type];
+
+  const category = categoryLabels[place.type];
+
+
+  // 200-Meter-Kreis
+
+  const circle = L.circle(point, {
+
+    radius: place.radius,
+
+    color: color,
+
+    weight: 2,
+
+    fillColor: color,
+
+    fillOpacity: 0.14,
+
+    interactive: true
+
+  }).addTo(map);
+
+
+  // Der gesamte Kreis ist anklickbar
+
+  circle.bindPopup(category);
+
+
+  // Mittelpunkt-Markierung
+
+  const marker = L.circleMarker(point, {
+
+    radius: 7,
+
+    color: "#ffffff",
+
+    weight: 2,
+
+    fillColor: color,
+
+    fillOpacity: 1
+
+  }).addTo(map);
+
+
+  // Auch der Mittelpunkt zeigt nur die Kategorie
+
+  marker.bindPopup(category);
+
 }
-if (markerBounds.length) map.fitBounds(L.latLngBounds(markerBounds).pad(0.12));
-document.getElementById("status").textContent=`${places.length} Standorte mit fest hinterlegten Koordinaten geladen.`;
+
+
+// ============================================
+// KARTENAUSSCHNITT AUTOMATISCH ANPASSEN
+// ============================================
+
+if (markerBounds.length) {
+
+  map.fitBounds(
+    L.latLngBounds(markerBounds).pad(0.12)
+  );
+
+}
+
+
+// ============================================
+// STATUSANZEIGE
+// ============================================
+
+document.getElementById("status").textContent =
+  `${places.length} Standorte mit fest hinterlegten Koordinaten geladen.`;
+
 </script>
+
 </body>
 </html>
