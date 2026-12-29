@@ -18,9 +18,7 @@
   --bg: #f4f6f8;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -120,24 +118,10 @@ footer {
   font-size: 14px;
 }
 
-.leaflet-popup-content b {
-  display: block;
-  margin-bottom: 4px;
-}
-
 @media (max-width: 850px) {
-  main {
-    grid-template-columns: 1fr;
-  }
-
-  #map {
-    height: 60vh;
-    min-height: 420px;
-  }
-
-  .panel {
-    order: 2;
-  }
+  main { grid-template-columns: 1fr; }
+  #map { height: 60vh; min-height: 420px; }
+  .panel { order: 2; }
 }
 </style>
 </head>
@@ -186,9 +170,7 @@ footer {
 
     </div>
 
-    <p id="status">
-      Die Positionen sind direkt in der Karte hinterlegt.
-    </p>
+    <p id="status"></p>
 
     <div class="note">
       <b>Wichtiger Hinweis</b><br>
@@ -202,7 +184,7 @@ footer {
 
       Bei Kirchen, Krankenhäusern, Kinder- und Altersheimen
       gilt das Verbot nach § 23 Abs. 1 der 1. SprengV in
-      unmittelbarer Nähe; hierfür ist kein pauschaler
+      unmittelbarer Nähe. Hierfür ist kein pauschaler
       200-m-Radius gesetzlich festgelegt.
     </div>
 
@@ -214,10 +196,8 @@ footer {
   Herausgeber/Ansprechpartner: Feuerwehr der Samtgemeinde Fredenbeck.
   Kartengrundlage: © OpenStreetMap-Mitwirkende.
   <br>
-  Die dargestellten Positionen wurden anhand der bereitgestellten
-  Koordinaten eingetragen. Die Radien dienen der Orientierung und
-  sind vor einer offiziellen Veröffentlichung fachlich und rechtlich
-  zu prüfen.
+  Die Radien dienen der Orientierung und sind vor einer offiziellen
+  Veröffentlichung fachlich und rechtlich zu prüfen.
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -225,15 +205,12 @@ footer {
 <script>
 
 // ============================================
-// STANDORTE
+// STANDORTE – FESTE KOORDINATEN
 // ============================================
-
-// Alle Koordinaten sind fest hinterlegt.
-// Keine Geocoding-Abfragen beim Seitenaufruf.
 
 const places = [
 
-  // Reetdachhäuser
+  // REETDACHHÄUSER
 
   {
     lat: 53.55558246099963,
@@ -241,46 +218,55 @@ const places = [
     type: "thatched",
     radius: 200
   },
-
   {
     lat: 53.549660,
     lng: 9.384303,
     type: "thatched",
     radius: 200
   },
-
   {
     lat: 53.54953912655635,
     lng: 9.387240186200978,
     type: "thatched",
     radius: 200
   },
-
   {
     lat: 53.549237631565504,
     lng: 9.387798388415721,
     type: "thatched",
     radius: 200
   },
-
   {
     lat: 53.54709868124273,
     lng: 9.379050772974308,
     type: "thatched",
     radius: 200
   },
-
   {
     lat: 53.54369342482216,
     lng: 9.354880030345837,
     type: "thatched",
     radius: 200
   },
-
   {
     lat: 53.55222225673856,
     lng: 9.363431306755443,
     type: "thatched",
+    radius: 200
+  },
+
+  // KIRCHEN
+
+  {
+    lat: 53.524608990410314,
+    lng: 9.418565373410766,
+    type: "church",
+    radius: 200
+  },
+  {
+    lat: 53.51215125201714,
+    lng: 9.300750267689049,
+    type: "church",
     radius: 200
   }
 
@@ -311,18 +297,14 @@ const categoryLabels = {
 // ============================================
 
 const map = L.map("map").setView(
-  [53.5495, 9.3760],
-  14
+  [53.53, 9.37],
+  12
 );
-
-
-// OpenStreetMap-Kartenhintergrund
 
 L.tileLayer(
   "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
   {
     maxZoom: 19,
-
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }
@@ -342,53 +324,31 @@ for (const place of places) {
   markerBounds.push(point);
 
   const color = colors[place.type];
-
   const category = categoryLabels[place.type];
 
-
   // 200-Meter-Kreis
-
   const circle = L.circle(point, {
-
     radius: place.radius,
-
     color: color,
-
     weight: 2,
-
     fillColor: color,
-
     fillOpacity: 0.14,
-
     interactive: true
-
   }).addTo(map);
 
-
-  // Der gesamte Kreis ist anklickbar
-
+  // Gesamter Kreis anklickbar
   circle.bindPopup(category);
 
-
   // Mittelpunkt-Markierung
-
   const marker = L.circleMarker(point, {
-
     radius: 7,
-
     color: "#ffffff",
-
     weight: 2,
-
     fillColor: color,
-
     fillOpacity: 1
-
   }).addTo(map);
 
-
-  // Auch der Mittelpunkt zeigt nur die Kategorie
-
+  // Mittelpunkt ebenfalls anklickbar
   marker.bindPopup(category);
 
 }
@@ -399,11 +359,9 @@ for (const place of places) {
 // ============================================
 
 if (markerBounds.length) {
-
   map.fitBounds(
     L.latLngBounds(markerBounds).pad(0.12)
   );
-
 }
 
 
@@ -412,7 +370,7 @@ if (markerBounds.length) {
 // ============================================
 
 document.getElementById("status").textContent =
-  `${places.length} Standorte mit fest hinterlegten Koordinaten geladen.`;
+  `${places.length} Standorte mit festen Koordinaten geladen.`;
 
 </script>
 
