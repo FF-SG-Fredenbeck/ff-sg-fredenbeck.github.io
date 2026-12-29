@@ -53,24 +53,34 @@ footer{max-width:1250px;margin:0 auto;padding:0 16px 24px;color:var(--muted);fon
 <script>
 // Alle Positionen sind fest in dieser Datei hinterlegt. Keine Geocoding-Abfragen beim Seitenaufruf.
 const places = [
-  {lat:53.55558246099963, lng:9.386680333588679, type:"thatched", radius:200}
+  // Reetdachhäuser – Koordinaten vom Nutzer bereitgestellt
+  {lat:53.55558246099963, lng:9.386680333588679, type:"thatched", radius:200},
+  {lat:53.549660, lng:9.384303, type:"thatched", radius:200},
+  {lat:53.54953912655635, lng:9.387240186200978, type:"thatched", radius:200},
+  {lat:53.549237631565504, lng:9.387798388415721, type:"thatched", radius:200},
+  {lat:53.54709868124273, lng:9.379050772974308, type:"thatched", radius:200},
+  {lat:53.54369342482216, lng:9.354880030345837, type:"thatched", radius:200},
+  {lat:53.55222225673856, lng:9.363431306755443, type:"thatched", radius:200}
 ];
 const colors={church:"#b33a3a",care:"#356eae",fuel:"#d28a22",thatched:"#7b4ca0"};
 const categoryLabels={church:"Kirche",care:"Senioren- und Pflegeeinrichtung",fuel:"Tankstelle",thatched:"Reetdachhaus"};
-const map=L.map("map").setView([53.55558246099963,9.386680333588679],16);
+const map=L.map("map").setView([53.5495,9.3760],14);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
   maxZoom:19,
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
+const markerBounds=[];
 for (const place of places) {
   const point=[place.lat,place.lng];
+  markerBounds.push(point);
   const color=colors[place.type];
   L.circle(point,{radius:place.radius,color,weight:2,fillColor:color,fillOpacity:.14}).addTo(map);
   L.circleMarker(point,{radius:7,color:"#fff",weight:2,fillColor:color,fillOpacity:1})
     .bindPopup(categoryLabels[place.type])
     .addTo(map);
 }
-document.getElementById("status").textContent=`${places.length} Standort mit fest hinterlegten Koordinaten geladen.`;
+if (markerBounds.length) map.fitBounds(L.latLngBounds(markerBounds).pad(0.12));
+document.getElementById("status").textContent=`${places.length} Standorte mit fest hinterlegten Koordinaten geladen.`;
 </script>
 </body>
 </html>
