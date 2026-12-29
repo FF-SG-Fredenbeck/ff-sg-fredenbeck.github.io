@@ -11,17 +11,12 @@
     <link
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.css"
-        integrity="sha256-WdbqLCPNz8wdI4pj0sgfro615mrVokisx2mybHOChVA="
-        crossorigin="anonymous"
     >
 
     <script type="importmap">
     {
         "imports": {
             "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js"
-        },
-        "integrity": {
-            "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js": "sha256-RqF/E7qF7DYVATBN4l6jjpURKgUVQGkFS9SAjMj1DD8="
         }
     }
     </script>
@@ -72,7 +67,7 @@
             background: #e8edf0;
         }
 
-        /* Standort-Schaltfläche */
+        /* Standort-Button: gleiche Größe wie Zoom-Buttons */
 
         .location-control {
             margin-top: 10px !important;
@@ -83,19 +78,20 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 40px;
-            height: 40px;
+            width: 30px;
+            height: 30px;
+            min-height: 30px;
             padding: 0;
             border: none;
-            border-radius: 5px;
+            border-radius: 0;
             background: #fff;
             color: #263238;
             cursor: pointer;
-            box-shadow: 0 1px 5px rgba(0,0,0,0.35);
+            box-shadow: none;
         }
 
         .location-button:hover {
-            background: #f0f4f7;
+            background: #f4f4f4;
         }
 
         .location-button:disabled {
@@ -104,8 +100,8 @@
         }
 
         .location-button svg {
-            width: 21px;
-            height: 21px;
+            width: 18px;
+            height: 18px;
         }
 
         /* Legenden-Schaltfläche */
@@ -246,16 +242,6 @@
                 line-height: 1.2;
                 white-space: nowrap;
                 letter-spacing: -0.3px;
-            }
-
-            .location-button {
-                width: 38px;
-                height: 38px;
-            }
-
-            .location-button svg {
-                width: 20px;
-                height: 20px;
             }
 
             .legend-control {
