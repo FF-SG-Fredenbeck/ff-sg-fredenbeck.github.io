@@ -63,6 +63,46 @@
             background: #e8edf0;
         }
 
+        /* Standort-Button unter den Zoom-Steuerelementen */
+
+        .location-control {
+            margin-top: 10px !important;
+            clear: both;
+        }
+
+        .location-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 38px;
+            padding: 8px 11px;
+            border: none;
+            border-radius: 5px;
+            background: #ffffff;
+            color: #263238;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+            white-space: nowrap;
+        }
+
+        .location-button:hover {
+            background: #f0f4f7;
+        }
+
+        .location-button:disabled {
+            cursor: wait;
+            opacity: 0.7;
+        }
+
+        .location-button svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+        }
+
         .legend {
             position: absolute;
             top: 15px;
@@ -104,6 +144,16 @@
             border-radius: 50%;
             border: 2px solid #777;
             background: rgba(120, 120, 120, 0.12);
+            flex-shrink: 0;
+        }
+
+        .legend-location {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #1677ff;
+            border: 2px solid white;
+            box-shadow: 0 0 0 1px #1677ff;
             flex-shrink: 0;
         }
 
@@ -170,6 +220,11 @@
                 margin: 7px 0;
             }
 
+            .location-button {
+                font-size: 12px;
+                padding: 8px 9px;
+            }
+
             footer {
                 font-size: 11px;
                 padding: 9px 12px;
@@ -216,6 +271,11 @@
             <span class="legend-radius"></span>
             200-m-Orientierungsradius
         </div>
+
+        <div class="legend-item">
+            <span class="legend-location"></span>
+            Mein Standort
+        </div>
     </div>
 
     <div class="status" id="status">
@@ -234,6 +294,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
+
     // --------------------------------------------------
     // FESTE STANDORTKOORDINATEN
     // --------------------------------------------------
@@ -372,6 +433,173 @@
     }).addTo(map);
 
     // --------------------------------------------------
+    // STANDORT-BUTTON
+    // --------------------------------------------------
+
+    const LocationControl = L.Control.extend({
+
+        options: {
+            position: "topleft"
+        },
+
+        onAdd: function () {
+
+            const container = L.DomUtil.create(
+                "div",
+                "leaflet-bar location-control"
+            );
+
+            const button = L.DomUtil.create(
+                "button",
+                "location-button",
+                container
+            );
+
+            button.type = "button";
+            button.title = "Eigenen Standort anzeigen";
+
+            button.innerHTML = `
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 2v3"></path>
+                    <path d="M12 19v3"></path>
+                    <path d="M2 12h3"></path>
+                    <path d="M19 12h3"></path>
+                    <circle cx="12" cy="12" r="9"></circle>
+                </svg>
+                <span>Mein Standort</span>
+            `;
+
+            L.DomEvent.disableClickPropagation(container);
+            L.DomEvent.disableScrollPropagation(container);
+
+            L.DomEvent.on(button, "click", function () {
+                locateUser(button);
+            });
+
+            return container;
+        }
+    });
+
+    map.addControl(new LocationControl());
+
+    // --------------------------------------------------
+    // EIGENEN STANDORT ERMITTELN
+    // --------------------------------------------------
+
+    let userMarker = null;
+    let userAccuracyCircle = null;
+
+    function locateUser(button) {
+
+        const status = document.getElementById("status");
+
+        if (!navigator.geolocation) {
+            status.textContent =
+                "Dein Browser unterstützt keine Standortbestimmung.";
+            return;
+        }
+
+        button.disabled = true;
+        status.textContent = "Standort wird ermittelt …";
+
+        navigator.geolocation.getCurrentPosition(
+
+            function (position) {
+
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                const accuracy = position.coords.accuracy;
+
+                const userPosition = [lat, lng];
+
+                // Alte Standortanzeige entfernen
+                if (userMarker) {
+                    map.removeLayer(userMarker);
+                }
+
+                if (userAccuracyCircle) {
+                    map.removeLayer(userAccuracyCircle);
+                }
+
+                // Genauigkeitskreis
+                userAccuracyCircle = L.circle(userPosition, {
+                    radius: accuracy,
+                    color: "#1677ff",
+                    weight: 1,
+                    fillColor: "#1677ff",
+                    fillOpacity: 0.10,
+                    interactive: false
+                }).addTo(map);
+
+                // Eigener Standort
+                userMarker = L.circleMarker(userPosition, {
+                    radius: 9,
+                    color: "#ffffff",
+                    weight: 3,
+                    fillColor: "#1677ff",
+                    fillOpacity: 1
+                }).addTo(map);
+
+                userMarker.bindPopup(
+                    "Dein aktueller Standort"
+                );
+
+                // Auf eigenen Standort zoomen
+                map.setView(userPosition, 16);
+
+                status.textContent =
+                    "Standort angezeigt (Genauigkeit ca. " +
+                    Math.round(accuracy) +
+                    " m).";
+
+                button.disabled = false;
+            },
+
+            function (error) {
+
+                let message;
+
+                switch (error.code) {
+                    case error.PERMISSION_DENIED:
+                        message =
+                            "Standortfreigabe wurde nicht erlaubt.";
+                        break;
+
+                    case error.POSITION_UNAVAILABLE:
+                        message =
+                            "Standort konnte nicht ermittelt werden.";
+                        break;
+
+                    case error.TIMEOUT:
+                        message =
+                            "Zeitüberschreitung bei der Standortbestimmung.";
+                        break;
+
+                    default:
+                        message =
+                            "Unbekannter Fehler bei der Standortbestimmung.";
+                }
+
+                status.textContent = message;
+                button.disabled = false;
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 30000
+            }
+        );
+    }
+
+    // --------------------------------------------------
     // MARKER UND 200-M-KREISE ERSTELLEN
     // --------------------------------------------------
 
@@ -394,7 +622,6 @@
             interactive: true
         }).addTo(map);
 
-        // Popup enthält ausschließlich die Kategorie
         circle.bindPopup(category);
 
         // Mittelpunkt-Marker
@@ -408,21 +635,24 @@
 
         marker.bindPopup(category);
 
-        // Standort für Kartenausschnitt erfassen
         bounds.push(position);
 
     });
 
     // --------------------------------------------------
-    // KARTENAUSSCHNITT AUTOMATISCH ANPASSEN
+    // KARTENAUSSCHNITT
     // --------------------------------------------------
 
     if (bounds.length > 0) {
+
         map.fitBounds(bounds, {
             padding: [35, 35]
         });
+
     } else {
+
         map.setView([53.53, 9.38], 12);
+
     }
 
     // --------------------------------------------------
