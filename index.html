@@ -50,7 +50,8 @@ footer{flex:0 0 auto;width:100%;max-width:none;margin:0;padding:0 16px 10px;colo
 <script type="module">
 import {LeafletMap,TileLayer,Circle,CircleMarker,Polygon,Polyline} from 'leaflet';
 
-const colors={church:'#b33a3a',care:'#2463a6',fuel:'#d28a22',thatched:'#b83280'};
+const colors={church:'#b33a3a',care:'#2463a6',fuel:'#d28a22',thatched:'#b83280',livestock:'#8b1e3f',biogas:'#6f42a5',technical:'#5b2c6f'};
+const labels={church:'Kirche',care:'Senioren- und Pflegeeinrichtung',fuel:'Tankstelle',thatched:'Reetdachhaus',livestock:'Tierstall',biogas:'Biogasanlage',technical:'Technische Anlage'};
 const places=[
   ['church',53.524608990410314,9.418565373410766],
   ['church',53.51215125201714,9.300750267689049],
@@ -67,7 +68,19 @@ const places=[
   ['thatched',53.54709868124273,9.379050772974308],
   ['thatched',53.54369342482216,9.354880030345837],
   ['thatched',53.55222225673856,9.363431306755443],
-  ['thatched',53.48099200813969,9.321918349603855]
+  ['thatched',53.48099200813969,9.321918349603855],
+  ['thatched',53.48217648325321,9.315520310454911],
+  ['livestock',53.483652492404204,9.324353626981642],
+  ['livestock',53.49055262174862,9.331952373018355],
+  ['livestock',53.483293567802164,9.327260373018355],
+  ['livestock',53.482013650663404,9.31380308465443],
+  ['livestock',53.47752020652935,9.318735084654428],
+  ['livestock',53.47940158051597,9.320707999999998],
+  ['livestock',53.485920101856074,9.344350271163606],
+  ['biogas',53.464329161961345,9.311539271163609],
+  ['biogas',53.55903601969645,9.406913036159645],
+  ['biogas',53.54586682582346,9.370932029264734],
+  ['technical',53.48106114459413,9.318784135016083]
 ];
 
 // Gemeindegrenze: aus der Original-GeoJSON-Geometrie in UTM 32N mit 5 m vereinfacht.
@@ -650,7 +663,7 @@ try{
 const allBounds=[];
 for(const [type,lat,lon] of places){
   const point=[lat,lon],color=colors[type];
-  const label=type==='church'?'Kirche':type==='care'?'Senioren- und Pflegeeinrichtung':'Reetdachhaus';
+  const label=labels[type];
   new Circle(point,{radius:200,color,weight:2,fillColor:color,fillOpacity:.13}).addTo(map)
     .bindPopup(`<strong>${label}</strong><br><small>200-m-Orientierungsradius</small>`);
   allBounds.push(point);
@@ -717,6 +730,9 @@ legendPanel.innerHTML=`
   <div class="legend-row"><span class="legend-dot" style="background:${colors.care}"></span>Senioren- und Pflegeeinrichtungen</div>
   <div class="legend-row"><span class="legend-dot" style="background:${colors.fuel}"></span>Tankstellen</div>
   <div class="legend-row"><span class="legend-dot" style="background:${colors.thatched}"></span>Reetdachhäuser</div>
+  <div class="legend-row"><span class="legend-dot" style="background:${colors.livestock}"></span>Tierställe</div>
+  <div class="legend-row"><span class="legend-dot" style="background:${colors.biogas}"></span>Biogasanlagen</div>
+  <div class="legend-row"><span class="legend-dot" style="background:${colors.technical}"></span>Technische Anlagen</div>
   <div class="legend-row"><span class="legend-radius"></span>200-m-Orientierungsradius</div>
   <div class="legend-row"><span class="legend-location"></span>Eigener Standort</div>
   <div class="legend-row"><span class="legend-boundary"></span>Gemeindegrenze</div>
