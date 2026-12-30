@@ -652,8 +652,6 @@ for(const [type,lat,lon] of places){
   const label=type==='church'?'Kirche':type==='care'?'Senioren- und Pflegeeinrichtung':'Reetdachhaus';
   new Circle(point,{radius:200,color,weight:2,fillColor:color,fillOpacity:.13}).addTo(map)
     .bindPopup(`<strong>${label}</strong><br><small>200-m-Orientierungsradius</small>`);
-  new CircleMarker(point,{radius:7,color:'#fff',weight:2,fillColor:color,fillOpacity:1}).addTo(map)
-    .bindPopup(`<strong>${label}</strong><br><small>200-m-Orientierungsradius</small>`);
   allBounds.push(point);
 }
 map.fitBounds(allBounds,{padding:[24,24]});
