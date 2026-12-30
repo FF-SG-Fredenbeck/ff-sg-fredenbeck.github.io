@@ -50,8 +50,8 @@ footer{flex:0 0 auto;width:100%;max-width:none;margin:0;padding:0 16px 10px;colo
 <script type="module">
 import {LeafletMap,TileLayer,Circle,CircleMarker,Polygon,Polyline} from 'leaflet';
 
-const colors={church:'#b33a3a',care:'#2463a6',fuel:'#d28a22',thatched:'#b83280',livestock:'#8b1e3f',biogas:'#6f42a5',technical:'#5b2c6f'};
-const labels={church:'Kirche',care:'Senioren- und Pflegeeinrichtung',fuel:'Tankstelle',thatched:'Reetdachhaus',livestock:'Tierstall',biogas:'Biogasanlage',technical:'Technische Anlage'};
+const colors={church:'#b33a3a',care:'#2463a6',fuel:'#d28a22',thatched:'#b83280',livestock:'#8b1e3f',biogas:'#6f42a5',technical:'#5b2c6f',straw:'#c49a3a'};
+const labels={church:'Kirche',care:'Senioren- und Pflegeeinrichtung',fuel:'Tankstelle',thatched:'Reetdachhaus',livestock:'Tierstall',biogas:'Biogasanlage',technical:'Technische Anlage',straw:'Stroh- und Heulager'};
 const places=[
   ['church',53.524608990410314,9.418565373410766],
   ['church',53.51215125201714,9.300750267689049],
@@ -92,7 +92,8 @@ const places=[
   ['thatched',53.530408347692095,9.435084455721096],
   ['thatched',53.52483772306261,9.482189926884727],
   ['thatched',53.52462772124057,9.487570426884606],
-  ['thatched',53.523795457816824,9.478248098048102]
+  ['thatched',53.523795457816824,9.478248098048102],
+  ['straw',53.55083688488945,9.391131766908565]
 ];
 
 // Gemeindegrenze: aus der Original-GeoJSON-Geometrie in UTM 32N mit 5 m vereinfacht.
@@ -745,6 +746,7 @@ legendPanel.innerHTML=`
   <div class="legend-row"><span class="legend-dot" style="background:${colors.livestock}"></span>Tierställe</div>
   <div class="legend-row"><span class="legend-dot" style="background:${colors.biogas}"></span>Biogasanlagen</div>
   <div class="legend-row"><span class="legend-dot" style="background:${colors.technical}"></span>Technische Anlagen</div>
+  <div class="legend-row"><span class="legend-dot" style="background:${colors.straw}"></span>Stroh- und Heulager</div>
   <div class="legend-row"><span class="legend-radius"></span>200-m-Orientierungsradius</div>
   <div class="legend-row"><span class="legend-location"></span>Eigener Standort</div>
   <div class="legend-row"><span class="legend-boundary"></span>Gemeindegrenze</div>
